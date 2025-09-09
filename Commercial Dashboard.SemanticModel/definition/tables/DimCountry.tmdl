@@ -1,0 +1,27 @@
+table DimCountry
+	lineageTag: 086dad05-fbc5-4980-b07a-b92e1bceaa71
+
+	measure 'MWEEMeasure 2'
+		lineageTag: 48c99307-d667-4d88-a538-6f8a013e4e2e
+
+	column Country
+		dataType: string
+		lineageTag: a19ed66c-cd49-4410-a04a-0e5a57fa9886
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCountry = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCnV0VYrViVbyDnYE00H+7s7OSrGxAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Country = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Country", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

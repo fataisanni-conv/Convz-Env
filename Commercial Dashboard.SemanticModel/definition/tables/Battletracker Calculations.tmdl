@@ -1,0 +1,117 @@
+table 'Battletracker Calculations'
+	lineageTag: 6e3c1c9c-38f4-4f7c-9ef7-bt-measures-0001
+
+	measure 'Rolling 60D GMV' = SUM ( 'FactWeeklyBattleTracker'[rolling_60d_gmv] )
+		formatString: #,0.00
+		lineageTag: 0d03039c-0e01-48a9-89c4-2047d46b4453
+
+	measure 'Week Total GMV' = MAX ( 'FactWeeklyBattleTracker'[week_total_gmv] )
+		formatString: #,0.00
+		lineageTag: c704873d-8941-4462-953d-deedc0fe8ee3
+
+	measure 'Target 80% GMV' = 0.8 * [Week Total GMV]
+		formatString: #,0.00
+		lineageTag: c2e1e488-75d5-4983-9746-c91f6dd6e17f
+
+	measure 'Top-set GMV (Actual)' =
+			CALCULATE (
+			  [Rolling 60D GMV],
+			  'FactWeeklyBattleTracker'[is_top80] = TRUE ()
+			)
+		formatString: #,0.00
+		lineageTag: 2d8a2df9-7aa0-4dfb-90f4-210e9f82d0f3
+
+	measure 'Top SKU Count' =
+			CALCULATE (
+			  DISTINCTCOUNT ( 'FactWeeklyBattleTracker'[sku] ),
+			  'FactWeeklyBattleTracker'[is_top80] = TRUE ()
+			)
+		formatString: #,0
+		lineageTag: 6975ab46-22d4-4881-a54c-c26a7d1b170a
+
+	measure 'Total SKU Count' = DISTINCTCOUNT ( 'FactWeeklyBattleTracker'[sku] )
+		formatString: #,0
+		lineageTag: 88728305-2ef6-4ca9-b400-e0914b2327ad
+
+	measure 'Status GMV – Yalla (Top-set)' =
+			CALCULATE (
+			  [Rolling 60D GMV],
+			  'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+			  'FactWeeklyBattleTracker'[latest_status] = "Yalla"
+			)
+		formatString: #,0.00
+		lineageTag: 1a6f3ee1-8be5-4caf-8533-2ef908fc7ce3
+
+	measure 'Status GMV – Mumznow (Top-set)' =
+			CALCULATE (
+			  [Rolling 60D GMV],
+			  'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+			  'FactWeeklyBattleTracker'[latest_status] = "Mumznow"
+			)
+		formatString: #,0.00
+		lineageTag: 89f4aa5b-26eb-4d79-86fc-85553f66d0df
+
+	measure 'Status GMV – OOS (Top-set)' =
+			CALCULATE (
+			  [Rolling 60D GMV],
+			  'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+			  'FactWeeklyBattleTracker'[latest_status] = "OOS"
+			)
+		formatString: #,0.00
+		lineageTag: 6f64a9d9-e944-47e5-99a0-b70f7269eb5b
+
+	measure 'Status GMV – Non-Yalla (Top-set)' =
+			CALCULATE (
+			  [Rolling 60D GMV],
+			  'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+			  'FactWeeklyBattleTracker'[latest_status] = "Non-Yalla"
+			)
+		formatString: #,0.00
+		lineageTag: 49b2cdd3-054d-46f5-bb60-c61d7e1b6dd2
+
+	measure 'Status GMV – Blank (Top-set)' = ```
+			
+			CALCULATE (
+			    [Rolling 60D GMV],
+			    'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+			    'FactWeeklyBattleTracker'[latest_status] = "Blank"
+			)
+			
+			
+			```
+		formatString: #,0.00
+		lineageTag: fee96b2e-0f7a-418c-a4b7-a90b3c7bb410
+
+	measure Yalla%_BT = DIVIDE ( [Status GMV – Yalla (Top-set)], [Top-set GMV (Actual)] )
+		formatString: 0.00%
+		lineageTag: 8bb8011e-6cce-4060-a103-4293476448a3
+
+	measure 'Mumznow %' = DIVIDE ( [Status GMV – Mumznow (Top-set)], [Top-set GMV (Actual)] )
+		formatString: 0.00%
+		lineageTag: bdb2609e-1fa4-4e74-9193-481da537ae04
+
+	measure OOS%_BT = DIVIDE ( [Status GMV – OOS (Top-set)], [Top-set GMV (Actual)] )
+		formatString: 0.00%
+		lineageTag: 1fae9847-4df2-4bac-be3d-419dd7e0afa6
+
+	measure Non-Yalla%_BT = DIVIDE ( [Status GMV – Non-Yalla (Top-set)], [Top-set GMV (Actual)] )
+		formatString: 0.00%
+		lineageTag: 7fccd061-e1c0-4f53-ab21-1a817b814176
+
+	measure 'Blank %' = DIVIDE ( [Status GMV – Blank (Top-set)], [Top-set GMV (Actual)] )
+		formatString: 0.00%
+		lineageTag: 82f69211-ba12-4eac-b0dc-91afa98df4b1
+
+	measure 'Top-set Status % Sum' = [Yalla%_BT] + [Mumznow %] + [OOS%_BT] + [Non-Yalla%_BT] + [Blank %]
+		formatString: 0.00%
+		lineageTag: 219012f1-6e44-4e68-975f-1f5e7c5441a0
+
+	partition 'Battletracker Calculations' = m
+		mode: import
+		source =
+				let
+				  Source = #table( type table [Dummy = text], { { "measures" } } ),
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Dummy"})
+				in
+				  #"Removed Columns"
+

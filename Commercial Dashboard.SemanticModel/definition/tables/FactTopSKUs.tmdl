@@ -1,0 +1,180 @@
+table FactTopSKUs
+	lineageTag: 23609d45-f150-4a06-ba34-11a3bf065dcf
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ce50fe8-9cb1-44e4-8180-9095c7997df4
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column billing_country_group
+		dataType: string
+		lineageTag: 5c607fbf-f4be-47ea-bc6f-a6fd44430dd3
+		summarizeBy: none
+		sourceColumn: billing_country_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_gmv_usd
+		dataType: double
+		lineageTag: 43e3bcfd-9bf7-41de-9b4c-6316e0d2b6d6
+		summarizeBy: sum
+		sourceColumn: sku_gmv_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sku_margin_usd
+		dataType: double
+		lineageTag: 44a856f2-aac8-4d59-a537-d62218127414
+		summarizeBy: sum
+		sourceColumn: sku_margin_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sku_quantity
+		dataType: double
+		lineageTag: b7ac7d51-8205-4cf1-a3d1-550a55c8da42
+		summarizeBy: sum
+		sourceColumn: sku_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5115a225-1891-42bf-8140-da6160acee4d
+		summarizeBy: sum
+		sourceColumn: order_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_gmv_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 89a16aea-ece2-40b4-bf23-374e99a6f71b
+		summarizeBy: sum
+		sourceColumn: country_gmv_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_qt_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 908012cc-af0f-4dc7-95c4-0d762b9b3c88
+		summarizeBy: sum
+		sourceColumn: country_qt_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_margin_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: c92cdff2-6d22-4561-afbb-e8d736746530
+		summarizeBy: sum
+		sourceColumn: country_margin_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column cum_gmv_country
+		dataType: double
+		lineageTag: 882e4640-3244-4f6d-906a-dec7d76ecbe5
+		summarizeBy: sum
+		sourceColumn: cum_gmv_country
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cum_qt_country
+		dataType: double
+		lineageTag: fb035f27-f1f9-430e-ad18-7364e9dcdf64
+		summarizeBy: sum
+		sourceColumn: cum_qt_country
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cum_margin_country
+		dataType: double
+		lineageTag: da53d028-b616-4424-a09e-957a4427af36
+		summarizeBy: sum
+		sourceColumn: cum_margin_country
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gmv_pct_country
+		dataType: double
+		lineageTag: b51321c5-743c-47e7-b60f-3f422a81d817
+		summarizeBy: sum
+		sourceColumn: gmv_pct_country
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qt_pct_country
+		dataType: double
+		lineageTag: 0f26be69-a1c6-4aca-abb0-85d9be11afd6
+		summarizeBy: sum
+		sourceColumn: qt_pct_country
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_pct_country
+		dataType: double
+		lineageTag: 2090f621-fc27-4a16-a37f-be8a524f78ff
+		summarizeBy: sum
+		sourceColumn: margin_pct_country
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_top_80pct_gmv
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 009b2d6b-67aa-46c2-a32e-8d6d6deb2e33
+		summarizeBy: none
+		sourceColumn: is_top_80pct_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_top_80pct_qt
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e6d36f52-c106-47b7-9959-1f4ecc8ceb3b
+		summarizeBy: none
+		sourceColumn: is_top_80pct_qt
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactTopSKUs = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    top_skus_metrics_View = gold_commercial_Schema{[Name="top_skus_metrics",Kind="View"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(top_skus_metrics_View,{"product_id", "billing_country_group", "sku_gmv_usd", "sku_margin_usd", "sku_quantity", "order_count", "country_gmv_rank", "country_qt_rank", "country_margin_rank", "cum_gmv_country", "cum_qt_country", "cum_margin_country", "gmv_pct_country", "qt_pct_country", "margin_pct_country", "is_top_80pct_gmv", "is_top_80pct_qt"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

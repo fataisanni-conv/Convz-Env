@@ -1,0 +1,61 @@
+table 'Dynamic Hierarchy'
+	lineageTag: e94eed34-61bc-44eb-a8aa-8c858c537190
+
+	column 'Dynamic Hierarchy'
+		lineageTag: bbc32a8f-9aad-445a-b3e4-c55529b62f7c
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Dynamic Hierarchy Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Dynamic Hierarchy Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dynamic Hierarchy Fields'
+		isHidden
+		lineageTag: 2bd8bea0-14f2-4406-aab7-207b28ec490f
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Dynamic Hierarchy Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dynamic Hierarchy Order'
+		isHidden
+		formatString: 0
+		lineageTag: e5a2c57b-c7d3-4b50-99ca-52bda75d10d7
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		lineageTag: 5ff20226-0290-4c19-932b-28c2df33c0e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dynamic Hierarchy' = calculated
+		mode: import
+		source =
+				{
+				    ("Country", NAMEOF('DimCountry'[Country]), 0,"Country"),
+				    ("category_l1", NAMEOF('DimProduct'[category_l1]), 1,"Category"),
+				    ("category_l2", NAMEOF('DimProduct'[category_l2]), 2,"Category"),
+				    ("category_l3", NAMEOF('DimProduct'[category_l3]), 3,"Category"),
+				    ("brand", NAMEOF('DimProduct'[brand]), 4,"Brand"),
+				    ("product_type", NAMEOF('DimProduct'[product_type]), 5,"Product Type"),
+				    ("sku", NAMEOF('DimProduct'[sku]), 6,"SKU")
+				}
+
+	annotation PBI_Id = acc27cc0e750441c9e25ac3b9473d3d2
+

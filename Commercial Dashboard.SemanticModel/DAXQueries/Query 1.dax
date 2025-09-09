@@ -1,0 +1,43 @@
+// EVALUATE
+// VAR EndDate     = DATE(2025,8,26)
+// VAR MaxSales    = CALCULATE ( MAX ( FactSalesOrderItem[date_ordered] ) )
+// VAR ContextMax  = MIN ( EndDate, MaxSales )
+// RETURN
+// ROW(
+//     "End Date",         EndDate,
+//     "Max Sales Date",   MaxSales,
+//     "Context Max Date", ContextMax
+// )
+
+
+// EVALUATE
+// VAR EndDate   = DATE(2025,8,26)
+// VAR GMV_L60   =
+//     CALCULATE (
+//         [Total GMV],
+//         DATESINPERIOD ( 'DimDate'[Date], EndDate, -60, DAY )
+//     )
+// RETURN
+// ROW(
+//     "GMV L60",        GMV_L60,
+//     "Denominator 80%", 0.8 * GMV_L60
+// )
+
+
+
+
+// EVALUATE
+// VAR EndDate = DATE(2025,8,26)
+// VAR ByProd  =
+//     ADDCOLUMNS(
+//         VALUES( FactSalesOrderItem[product_id] ),
+//         "__gmv",
+//             CALCULATE(
+//                 [Total GMV],
+//                 DATESINPERIOD('DimDate'[Date], EndDate, -60, DAY)
+//             )
+//     )
+// RETURN
+// TOPN(50, ByProd, [__gmv], DESC)
+// ORDER BY [__gmv] DESC
+

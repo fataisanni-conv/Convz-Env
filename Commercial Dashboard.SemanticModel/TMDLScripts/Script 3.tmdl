@@ -1,0 +1,11 @@
+createOrReplace
+
+	ref table 'Key Measures'
+
+		/// Calculates the mean selling price in USD across all sold items, providing insight into overall pricing trends and serving as a key metric for commercial performance analysis.
+		/// 
+		measure 'Average Selling Price' = AVERAGE(FactSalesOrderItem[item_base_price_usd]) --placeholder
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: ee0d1233-8e48-47bb-ae29-a0acbf5fe553
+

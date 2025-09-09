@@ -1,0 +1,30 @@
+createOrReplace
+
+	ref table 'Key Measures'
+
+		measure GMV_USD = ```
+				
+				VAR SelectedCountry =
+				    SELECTEDVALUE( DimCountry[Country] )
+				
+				VAR GMV = SUMX(FactSalesOrderItem, FactSalesOrderItem[ns_rate_amount]*FactSalesOrderItem[ns_quantity_ordered] )
+				    
+				
+				VAR GMV_InAED =
+				    IF(
+				        SelectedCountry = "KSA",
+				        GMV * 0.98,   // convert SAR → AED
+				        GMV         // already AED if UAE
+				    )
+				
+				VAR AED_to_USD = 3.673
+				
+				RETURN
+				    GMV_InAED / AED_to_USD
+				
+				```
+			displayFolder: Sales Metrics
+			lineageTag: ca17b31a-943a-408d-af28-be8ead10f52d
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+

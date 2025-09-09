@@ -1,0 +1,100 @@
+relationship 79f64fd0-a7a1-b209-55ca-48671211e015
+	fromColumn: _Columns.Table
+	toColumn: _Tables.'Table Name'
+
+relationship 27294401-97dc-d27b-edb3-73971305b03e
+	fromColumn: FactProductHistory.product_id
+	toColumn: DimProduct.product_id
+
+relationship 3d00396f-61aa-e988-08c3-fca2bb5012c3
+	fromColumn: FactPDPViews.date
+	toColumn: DimDate.Date
+
+relationship beb71fc7-3768-221c-c501-8865e824b914
+	fromColumn: FactDailyCommercialTarget.date
+	toColumn: DimDate.Date
+
+relationship 6273fc66-1e74-b960-cc65-efc89dab96ec
+	fromColumn: FactDailyBrandTarget.date
+	toColumn: DimDate.Date
+
+relationship AutoDetected_79a7948a-c84e-4d9d-98dd-f91872749834
+	fromColumn: FactDailyBrandTarget.country
+	toColumn: DimCountry.Country
+
+relationship AutoDetected_5b334b6f-dabf-439f-a52e-0dd038b910c8
+	fromColumn: FactDailyCommercialTarget.country
+	toColumn: DimCountry.Country
+
+relationship d8a699d4-52f4-df6d-9f82-fbedca722d61
+	fromColumn: FactSalesOrderItem.product_id
+	toColumn: DimProduct.product_id
+
+relationship f73633b5-142c-4723-6e6e-f4f1f921241a
+	fromColumn: DimProduct.brand
+	toColumn: DimAVNBrands.brand_name
+
+relationship 271c704f-f1f4-35c2-5504-21f35eee8115
+	fromColumn: FactPDPViews.country
+	toColumn: DimCountry.Country
+
+relationship 2a9c5502-e660-bcdc-4412-48ff3aa1db2e
+	fromColumn: FactSalesOrderItem.billing_country_group
+	toColumn: DimCountry.Country
+
+relationship 369a381d-2af5-fabf-b0ea-8fd098ac72c7
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: FactDailyBrandTarget.brand_name
+	toColumn: DimProduct.brand
+
+relationship d18e697e-d027-9152-9c32-7cdbd587b4fd
+	fromColumn: DimProduct.brand
+	toColumn: DimBusinessModel.brand
+
+relationship e0847cf4-33e7-ac46-4987-bf8805aba1e1
+	fromColumn: FactTopSKUs.product_id
+	toColumn: DimProduct.product_id
+
+relationship dfce58b5-f9b1-7f8e-c2b1-3d11eca339ff
+	fromColumn: FactTopSKUs.billing_country_group
+	toColumn: DimCountry.Country
+
+relationship 79d31034-8e61-f841-906b-4178cda31563
+	crossFilteringBehavior: bothDirections
+	fromColumn: FactSalesOrderItem.date_ordered
+	toColumn: DimDate.Date
+
+relationship AutoDetected_e36502c6-ccba-4efe-ac73-98eadc71cc7c
+	fromColumn: FactWeeklyBattleTracker.product_id
+	toColumn: DimProduct.product_id
+
+relationship AutoDetected_4607bdba-c88b-4e35-87bd-8afe6b88fcb5
+	fromColumn: FactWeeklyBattleTracker.country
+	toColumn: DimCountry.Country
+
+relationship dc71a8b6-27ee-27cf-d451-d4bf46b071c9
+	crossFilteringBehavior: bothDirections
+	fromColumn: DimDate.'End of Week'
+	toColumn: DimWeek.'End of Week'
+
+relationship 158c0983-87e3-7fbd-057a-c3038c593c31
+	fromColumn: FactWeeklyBattleTracker.week_end_date
+	toColumn: DimWeek.'End of Week'
+
+relationship AutoDetected_d51f62f5-c0c6-400b-884c-ad5f50d7c679
+	fromColumn: FactInventoryStock.product_id
+	toColumn: DimProduct.product_id
+
+relationship AutoDetected_3e63d6fd-c2b1-4ece-8943-d08916d0665b
+	fromColumn: FactInventoryStock.country
+	toColumn: DimCountry.Country
+
+relationship 6f434b34-5a27-c96f-529f-aad11a139e05
+	fromColumn: FactInventoryStock.snapshot_date
+	toColumn: DimDate.Date
+
+relationship 70e27737-5cdc-a03f-a324-7bc909770f37
+	fromColumn: FactProductHistory.snapshot_date
+	toColumn: DimDate.Date
+

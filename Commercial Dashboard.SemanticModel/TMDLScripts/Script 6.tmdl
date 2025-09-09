@@ -1,0 +1,10 @@
+createOrReplace
+
+	ref table 'Key Measures'
+
+		/// Counts the total number of unique orders, providing a foundational metric for understanding sales volume and order frequency across the business.
+		/// 
+		measure 'Gross Orders' = DISTINCTCOUNT(FactSalesOrderItem[order_id])
+			formatString: 0
+			displayFolder: Sales Metrics
+			lineageTag: 67c63388-9a4c-4f81-ba69-a8ce5d239727

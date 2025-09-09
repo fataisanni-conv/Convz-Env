@@ -1,0 +1,111 @@
+createOrReplace
+
+  table Battletracker
+    lineageTag: 6e3c1c9c-38f4-4f7c-9ef7-bt-measures-0001
+
+    measure 'Rolling 60D GMV' =
+        SUM ( 'FactWeeklyBattleTracker'[rolling_60d_gmv] )
+      formatString: "#,0.00"
+
+    measure 'Week Total GMV' =
+        MAX ( 'FactWeeklyBattleTracker'[week_total_gmv] )
+      formatString: "#,0.00"
+
+    measure 'Target 80% GMV' =
+        0.8 * [Week Total GMV]
+      formatString: "#,0.00"
+
+    measure 'Top-set GMV (Actual)' =
+        CALCULATE (
+          [Rolling 60D GMV],
+          'FactWeeklyBattleTracker'[is_top80] = TRUE ()
+        )
+      formatString: "#,0.00"
+
+    measure 'Top SKU Count' =
+        CALCULATE (
+          DISTINCTCOUNT ( 'FactWeeklyBattleTracker'[sku] ),
+          'FactWeeklyBattleTracker'[is_top80] = TRUE ()
+        )
+      formatString: "#,0"
+
+    measure 'Total SKU Count' =
+        DISTINCTCOUNT ( 'FactWeeklyBattleTracker'[sku] )
+      formatString: "#,0"
+
+    measure 'Status GMV – Yalla (Top-set)' =
+        CALCULATE (
+          [Rolling 60D GMV],
+          'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+          'FactWeeklyBattleTracker'[latest_status] = "Yalla"
+        )
+      formatString: "#,0.00"
+
+    measure 'Status GMV – Mumznow (Top-set)' =
+        CALCULATE (
+          [Rolling 60D GMV],
+          'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+          'FactWeeklyBattleTracker'[latest_status] = "Mumznow"
+        )
+      formatString: "#,0.00"
+
+    measure 'Status GMV – OOS (Top-set)' =
+        CALCULATE (
+          [Rolling 60D GMV],
+          'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+          'FactWeeklyBattleTracker'[latest_status] = "OOS"
+        )
+      formatString: "#,0.00"
+
+    measure 'Status GMV – Non-Yalla (Top-set)' =
+        CALCULATE (
+          [Rolling 60D GMV],
+          'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+          'FactWeeklyBattleTracker'[latest_status] = "Non-Yalla"
+        )
+      formatString: "#,0.00"
+
+    measure 'Status GMV – Blank (Top-set)' =
+        CALCULATE (
+          [Rolling 60D GMV],
+          'FactWeeklyBattleTracker'[is_top80] = TRUE (),
+          KEEPFILTERS ( 'FactWeeklyBattleTracker'[latest_status] = "Blank" )
+            || ISBLANK ( SELECTEDVALUE('FactWeeklyBattleTracker'[latest_status]) )
+        )
+      formatString: "#,0.00"
+
+    measure 'Yalla%_BT' =
+        DIVIDE ( [Status GMV – Yalla (Top-set)], [Top-set GMV (Actual)] )
+      formatString: "0.00%"
+
+    measure 'Mumznow %' =
+        DIVIDE ( [Status GMV – Mumznow (Top-set)], [Top-set GMV (Actual)] )
+      formatString: "0.00%"
+
+    measure 'OOS%_BT' =
+        DIVIDE ( [Status GMV – OOS (Top-set)], [Top-set GMV (Actual)] )
+      formatString: "0.00%"
+
+    measure 'Non-Yalla%_BT' =
+        DIVIDE ( [Status GMV – Non-Yalla (Top-set)], [Top-set GMV (Actual)] )
+      formatString: "0.00%"
+
+    measure 'Blank %' =
+        DIVIDE ( [Status GMV – Blank (Top-set)], [Top-set GMV (Actual)] )
+      formatString: "0.00%"
+
+    measure 'Top-set Status % Sum' =
+        [Yalla%_BT] + [Mumznow %] + [OOS%_BT] + [Non-Yalla%_BT] + [Blank %]
+      formatString: "0.00%"
+
+    column Dummy
+      dataType: string
+      summarizeBy: none
+
+    partition Battletracker = m
+      mode: import
+      source =
+        let
+          Source = #table( type table [Dummy = text], { { "measures" } } )
+        in
+          Source

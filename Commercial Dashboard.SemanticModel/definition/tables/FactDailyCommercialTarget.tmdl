@@ -1,0 +1,84 @@
+table FactDailyCommercialTarget
+	lineageTag: 86f34bc6-b901-4f7b-ad9f-fd155b9851c2
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9dd9877b-cccd-4d26-8717-f0c596013c69
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: 10ce36c0-8eee-424c-a8c4-cb65527b3da4
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column l1_category
+		dataType: string
+		lineageTag: 745a3e9f-9d60-4122-9bf1-fe88b482dfeb
+		summarizeBy: none
+		sourceColumn: l1_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column l2_category
+		dataType: string
+		lineageTag: 0d21161b-4dda-4a16-8b51-56bddbe0b2c8
+		summarizeBy: none
+		sourceColumn: l2_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column kpi
+		dataType: string
+		lineageTag: 96dea7c5-6e45-4234-bda3-9cda972da047
+		summarizeBy: none
+		sourceColumn: kpi
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 0928d5ad-3b6d-4c06-8dd2-ea63b547beac
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: 619d0c46-c64a-474b-b7cc-c425b3495115
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactDailyCommercialTarget = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    silver_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="silver_commercial",Kind="Schema"]}[Data],
+				    daily_category_targets_Table = silver_commercial_Schema{[Name="daily_category_targets",Kind="Table"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(daily_category_targets_Table,{"date", "year_month", "l1_category", "l2_category", "net_sales_rogcc", "net_sales_uae", "net_sales_ksa", "margin_value_rogcc", "margin_value_uae", "margin_value_ksa"}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"date", "year_month", "l1_category", "l2_category"}, "Attribute", "Value"),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Unpivoted Other Columns", "Attribute", Splitter.SplitTextByEachDelimiter({"_"}, QuoteStyle.Csv, true), {"Attribute.1", "Attribute.2"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Attribute.1", type text}, {"Attribute.2", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Attribute.1", "kpi"}, {"Attribute.2", "country"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,1133 @@
+createOrReplace
+
+	/// A blank table used only to store measures
+	table 'Key Measures'
+		lineageTag: ef4e68e4-f0bb-4f31-97e0-f92cbfbcf0b1
+
+		measure 'Total SKUs Live' = ```
+				CALCULATE(
+				    DISTINCTCOUNT(FactProductHistory[product_id]), 
+				    FactProductHistory[is_live] = "live",
+				    'DimDate'[Date] = MAX(FactProductHistory[snapshot_date])
+				    )
+				```
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: c64aee73-7ed7-43d8-bc9b-17e05a0bc1ee
+
+		measure 'Total Yalla SKUs Live' = ```
+				
+				// CALCULATE (
+				//     DISTINCTCOUNT ( FactInventoryStock[product_id] ),
+				//     USERELATIONSHIP ( FactProductHistory[product_date_key], FactInventoryStock[product_date_key] ),
+				//     FactInventoryStock[inventory_status] = "yalla",
+				//     FactProductHistory[is_live] = "live",
+				//     'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				//     USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				// )
+				
+				VAR SnapMax = MAX ( FactInventoryStock[snapshot_date] )
+				VAR ProductsWithYallaStatus = 
+				    SUMMARIZE(
+				        FILTER(
+				            FactInventoryStock,
+				            FactInventoryStock[inventory_status] = "yalla"
+				            && FactInventoryStock[snapshot_date] = SnapMax
+				        ),
+				        FactInventoryStock[product_id],
+				        FactInventoryStock[snapshot_date]
+				    )
+				RETURN
+				CALCULATE (
+				    DISTINCTCOUNT ( FactInventoryStock[product_id] ),
+				    KEEPFILTERS ( FactInventoryStock[inventory_status] = "yalla" ),
+				    KEEPFILTERS ( FactProductHistory[is_live] = "live" ),
+				    TREATAS ( ProductsWithYallaStatus, FactProductHistory[product_id], FactProductHistory[snapshot_date] ),
+				    KEEPFILTERS ( DimDate[Date] = SnapMax )
+				)
+				```
+			displayFolder: SKU Metrics
+			lineageTag: 62baf422-a32c-4501-9fe8-856b15e8a82e
+
+		measure 'OOS SKUs' =
+				CALCULATE(
+				    DISTINCTCOUNT(FactInventoryStock[product_id]),
+				    FactInventoryStock[inventory_status] = "oos",
+				    'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				      )
+			displayFolder: SKU Metrics
+			lineageTag: f1572dcf-a600-44d2-8c50-5858be7cacf4
+
+		measure 'Total SKU' = ```
+				
+				CALCULATE(
+				    DISTINCTCOUNT(FactInventoryStock[product_id]),
+				     'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				)
+				
+				```
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 09cec6dd-2420-4511-a870-54637fd9daf3
+
+		measure 'OOS %' = DIVIDE([OOS SKUs],[Total SKU],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: d1bb6558-80c2-410c-bf93-ba5735881884
+
+		measure 'Yalla Available Stock' = ```
+				
+				    CALCULATE(
+				        [FC Quantity], 
+				        FactInventoryStock[inventory_status] = "yalla"
+				    )
+				```
+			displayFolder: Stock Metrics
+			lineageTag: 766cddbe-b2b8-4762-b853-ecb890f2d737
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Non Yalla Available Stock' = ```
+				
+				    CALCULATE(
+				        [Vendor Quantity], 
+				        FactInventoryStock[inventory_status] = "non-yalla"
+				    )
+				```
+			displayFolder: Stock Metrics
+			lineageTag: 4989e4a1-6c49-470c-8722-e706da3f0cc1
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Stock Available' =
+				CALCULATE (
+				    SUM ( FactInventoryStock[Total Qty] ),
+				    'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				)
+			displayFolder: Stock Metrics
+			lineageTag: 91c9cd20-8a95-4e5e-9e4c-7ae122a00e79
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Yalla Available Stock %' = DIVIDE([Yalla Available Stock],[Total Stock Available],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Stock Metrics
+			lineageTag: 91607e0e-8cda-400d-ae16-da87bdfa9307
+
+		measure 'Non Yalla Available stock %' = DIVIDE([Non Yalla Available Stock],[Total Stock Available],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Stock Metrics
+			lineageTag: 16e8436c-55fd-4485-bf95-21edc525315d
+
+		measure 'Mumznow Available Stock Value' =
+				
+				-- inventory_stock[qty_on_hand] * inventory_stock[last_purchase_price])
+				CALCULATE (
+				    SUMX (
+				        FactInventoryStock,
+				        FactInventoryStock[fc_qty] * FactInventoryStock[cost_price_usd]
+				    ),
+				    FactInventoryStock[inventory_status] = "Mumznow",
+				    'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				)
+			displayFolder: Stock Metrics
+			lineageTag: 13a92dbc-9c67-408a-92f7-113dfae3abec
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Stock Committed' = ```
+				
+				    CALCULATE(
+				        SUM(FactInventoryStock[committed_qty]),
+				        'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				        USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				    )
+				```
+			displayFolder: Stock Metrics
+			lineageTag: a972d455-5d86-4592-8ba6-d3e8893d7cb2
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Stock Committed Value' =
+				CALCULATE (
+				    SUMX (
+				        FactInventoryStock,
+				        FactInventoryStock[fc_qty] * FactInventoryStock[cost_price_usd]
+				    ),
+				    'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				)
+			displayFolder: Stock Metrics
+			lineageTag: c8feeefd-29dd-494a-ad23-e01710cf3b2f
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total GMV' =
+				SUMX (
+				    FactSalesOrderItem,
+				    FactSalesOrderItem[item_base_price_usd] --* FactSalesOrderItem[quantity_ordered]
+				)
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: e80f6b17-935f-42ee-b86c-bf7e3b1033ea
+
+		measure 'Gross Qty Sold' = SUM(FactSalesOrderItem[quantity_ordered])
+			formatString: 0
+			displayFolder: Sales Metrics
+			lineageTag: 4dcd87b8-4adc-41b0-9dc0-a5a1e2adb709
+
+			annotation PBI_FormatHint = {"isCustom":true}
+
+		measure 'Gross Margin' =
+				-- SUM(FactSalesOrderItem[item_margin_usd])
+				
+				[Total GMV] - [Total Gross Item Cost]
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: 44de20a1-d7c1-47c4-9413-c7a6e15b2dbe
+
+		measure 'Yalla SKU % Live' = DIVIDE([Total Yalla SKUs Live], [Total SKUs Live],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: d18a08dc-9a35-4b25-a97c-96215000f8d3
+
+		measure 'Yalla SKU % of Selling SKUs Live' = ```
+				
+				DIVIDE(
+				    [Total Yalla SKUs Live],
+				    [Selling SKUs],
+				    0
+				)
+				
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: 38b1ef44-e314-44f0-9bc1-74bc1b67fb72
+
+		measure 'Total SKUs Top AVN Brands Live' = CALCULATE([Total SKUs Live], FILTER(DimProduct,RELATED('DimAVNBrands'[brand_name]) <> BLANK()))
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 1edd1e34-8078-4241-aed4-c30caad9c856
+
+		measure 'Total Yalla SKUs Top AVN Brands Live' = CALCULATE([Total Yalla SKUs Live], FILTER(DimProduct,RELATED('DimAVNBrands'[brand_name]) <> BLANK()))
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 8bca1c2a-2ba1-4c0f-a2b9-deccb06e39fc
+
+		measure 'Yalla SKU % Top AVN Brands Live' = DIVIDE([Total Yalla SKUs Top AVN Brands Live], [Total SKUs Top AVN Brands Live],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: 259e28af-30e8-41ac-bfbf-4f303467cb4a
+
+		measure 'Avg OOS Days' = ```
+				
+				VAR LatestStatusTable =
+				    SUMMARIZE(
+				        FactInventoryStock,
+				        FactInventoryStock[product_id],
+				        "LatestDate", MAX(FactInventoryStock[snapshot_date]),
+				        "LatestStatus", 
+				            CALCULATE(
+				                SELECTEDVALUE(FactInventoryStock[inventory_status]),
+				                LASTDATE(FactInventoryStock[snapshot_date])
+				            )
+				    )
+				
+				VAR OOSProducts = FILTER(LatestStatusTable, [LatestStatus] = "OOS")
+				
+				VAR Result =
+				    IF(
+				        COUNTROWS(OOSProducts) > 0,
+				        AVERAGEX(
+				            OOSProducts,
+				            VAR CurrentProduct = FactInventoryStock[product_id]
+				            RETURN
+				                CALCULATE(
+				                    COUNTROWS(FactInventoryStock),
+				                    FactInventoryStock[product_id] = CurrentProduct,
+				                    FactInventoryStock[inventory_status] = "OOS"
+				                )
+				        )
+				    )
+				RETURN Result
+				```
+			displayFolder: Stock Metrics
+			lineageTag: 07e271de-c5e2-4b3a-b6da-e5c68f7eb4a6
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'OOS Top 300 SKUs %' = ""
+			displayFolder: SKU Metrics
+			lineageTag: 2906cead-bb6d-4198-99ad-17276405fb47
+
+		measure 'Avg Yalla Live Days' = ```
+				
+				VAR LatestStatusTable =
+				    SUMMARIZE(
+				        FactInventoryStock,
+				        FactInventoryStock[product_id],
+				        "LatestDate", MAX(FactInventoryStock[snapshot_date]),
+				        "LatestStatus", 
+				            CALCULATE(
+				                SELECTEDVALUE(FactInventoryStock[inventory_status]),
+				                LASTDATE(FactInventoryStock[snapshot_date])
+				            )
+				    )
+				
+				VAR OOSProducts = FILTER(LatestStatusTable, [LatestStatus] = "Yalla")
+				
+				VAR Result =
+				    IF(
+				        COUNTROWS(OOSProducts) > 0,
+				        AVERAGEX(
+				            OOSProducts,
+				            VAR CurrentProduct = FactInventoryStock[product_id]
+				            RETURN
+				                CALCULATE(
+				                    COUNTROWS(FactInventoryStock),
+				                    FactInventoryStock[product_id] = CurrentProduct,
+				                    FactInventoryStock[inventory_status] = "Yalla"
+				                )
+				        )
+				    )
+				RETURN Result
+				```
+			formatString: 0
+			displayFolder: Stock Metrics
+			lineageTag: 338119e0-309b-485b-a8f2-70a3b1e1b0c0
+
+		measure 'Total Stock Available Value' =
+				CALCULATE (
+				    SUMX (
+				        FactInventoryStock,
+				        FactInventoryStock[Total Qty] * FactInventoryStock[cost_price_usd]
+				    ),
+				    'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				)
+			displayFolder: Stock Metrics
+			lineageTag: ca01e5fa-d7b3-4680-9da1-2b61fa83fd81
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Yalla Available Stock Value %' = DIVIDE([Yalla Available Stock Value], [Total Stock Available Value],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Stock Metrics
+			lineageTag: 02d38012-a987-4de1-acc8-258d7107717c
+
+		measure 'Non Yalla Available Stock Value' =
+				CALCULATE (
+				    SUMX (
+				        FactInventoryStock,
+				        FactInventoryStock[vq_qty] * FactInventoryStock[cost_price_usd]
+				    ),
+				    FactInventoryStock[inventory_status] = "Non-yalla",
+				    'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				)
+			displayFolder: Stock Metrics
+			lineageTag: 4ca7ed7a-211d-4a87-9232-fa4183fee6c0
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Non Yalla Available Stock Value %' = DIVIDE([Non Yalla Available Stock Value], [Total Stock Available Value],0)
+			formatString: #,0.00%;-#,0.00%;#,0.00%
+			displayFolder: Stock Metrics
+			lineageTag: 926f7f60-88cd-459c-941a-ba7bde7b92ec
+
+		measure 'Stock Cover Days' = ```
+				
+				
+				
+				VAR _current_stock = [FC Quantity]
+				
+				
+				VAR _stock_cover = 
+				    SUMX(
+				        FactInventoryStock,
+				        DIVIDE(FactInventoryStock[fc_qty], FactInventoryStock[avg_qty_sold_l60d],0)
+				    )
+				
+				VAR _stock_cover2 =
+				    CALCULATE(
+				        DIVIDE(Sum(FactInventoryStock[fc_qty]), SUM(FactInventoryStock[avg_qty_sold_l60d]),0))
+				RETURN _stock_cover2
+				```
+			displayFolder: Stock Metrics
+			lineageTag: 7bf4821d-f7c2-4640-942c-2e612f2f20f7
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Yalla gross Item Revenue' = CALCULATE([Total GMV], FactSalesOrderItem[yalla_status]= "yalla") -- inventory status is a place holder for the real yalla/non yalla field
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: d5dc79d7-8279-40c3-adca-e6cd331a857e
+
+		measure 'Yalla % (Gross Item Revenue)' = DIVIDE([Yalla gross Item Revenue], [Total GMV],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Sales Metrics
+			lineageTag: 4719bbfc-3824-4bb7-a6b9-904df6e1e3bc
+
+		measure 'Total Gross Qty Sold' = ```
+				
+				//  SUM(FactSalesOrderItem[quantity_ordered])
+				 SUM(FactSalesOrderItem[ns_quantity_ordered])
+				
+				```
+			displayFolder: Sales Metrics
+			lineageTag: 7e12aea9-dd88-4f12-ad2b-dcb7cc3205be
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Yalla Gross Qty Sold' = CALCULATE([Total Gross Qty Sold], FactSalesOrderItem[yalla_status] = "yalla")
+			displayFolder: Sales Metrics
+			lineageTag: 7d36150d-b95a-4108-99f9-d6fbca432f4b
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Yalla % (Gross Qty Sold)' = Divide([Yalla Gross Qty Sold],[Total Gross Qty Sold],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Sales Metrics
+			lineageTag: 554b333d-34e3-4e3c-870c-c741e26706a1
+
+		measure 'MumzNow SKUs Live' = ```
+				
+				// CALCULATE (
+				//     DISTINCTCOUNT ( FactInventoryStock[product_id] ),
+				//     USERELATIONSHIP ( FactProductHistory[product_date_key], FactInventoryStock[product_date_key] ),
+				//     FactInventoryStock[inventory_status] = "Mumznow",
+				//     FactProductHistory[is_live] = "live",
+				//     'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				//     USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				// )
+				
+				VAR SnapMax = MAX ( FactInventoryStock[snapshot_date] )
+				VAR ProductsWithYallaStatus = 
+				    SUMMARIZE(
+				        FILTER(
+				            FactInventoryStock,
+				            FactInventoryStock[inventory_status] = "MumzNow"
+				            && FactInventoryStock[snapshot_date] = SnapMax
+				        ),
+				        FactInventoryStock[product_id],
+				        FactInventoryStock[snapshot_date]
+				    )
+				RETURN
+				CALCULATE (
+				    DISTINCTCOUNT ( FactInventoryStock[product_id] ),
+				    KEEPFILTERS ( FactInventoryStock[inventory_status] = "MumzNow"),
+				    KEEPFILTERS ( FactProductHistory[is_live] = "live" ),
+				    TREATAS ( ProductsWithYallaStatus, FactProductHistory[product_id], FactProductHistory[snapshot_date] ),
+				    KEEPFILTERS ( DimDate[Date] = SnapMax )
+				)
+				```
+			displayFolder: SKU Metrics
+			lineageTag: 462efa13-fa6c-4da1-afa0-8258820d5edf
+
+		measure 'MumzNow SKUs OOS' =
+				
+				CALCULATE(
+				    [OOS SKUs],
+				    FactInventoryStock[base_location] = "UAE_Q-comm"
+				)
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 2fa43529-1c73-4d75-8e8d-078b1556390e
+
+		measure 'MumzNow OOS%' = DIVIDE([MumzNow SKUs OOS], [OOS SKUs],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: b5213201-ea17-4769-9a31-e894647ebbd7
+
+		measure 'Mumznow Available Stock' = ```
+				
+				    CALCULATE(
+				        [FC Quantity], 
+				        FactInventoryStock[inventory_status] = "Mumznow"
+				    )
+				```
+			displayFolder: Stock Metrics
+			lineageTag: 003769a6-e455-40a7-90a3-7b89b136f771
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Mumznow Available Stock %' = DIVIDE([Mumznow Available Stock],[Total Stock Available],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Stock Metrics
+			lineageTag: 9e061971-ba65-4f7a-aba1-45de7665a913
+
+		measure 'Mumznow Available Stock Value %' = DIVIDE([Mumznow Available Stock Value], [Total Stock Available Value],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Stock Metrics
+			lineageTag: fa8cda02-53f8-4acd-bb49-c08eca83d813
+
+		measure 'Yalla Available Stock Value' =
+				CALCULATE (
+				    SUMX (
+				        FactInventoryStock,
+				        FactInventoryStock[fc_qty] * FactInventoryStock[cost_price_usd]
+				    ),
+				    FactInventoryStock[inventory_status] = "yalla",
+				    'DimDate'[Date] = MAX ( FactInventoryStock[snapshot_date] ),
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] )
+				)
+			displayFolder: Stock Metrics
+			lineageTag: 268e368d-258e-4008-a62e-2578811152de
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total SKUs Sold' = DISTINCTCOUNT(FactSalesOrderItem[product_id])
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: f4b8c620-8d58-4580-8f20-9d8649a029c9
+
+		measure 'Yalla SKUs Sold' = ```
+				
+				    CALCULATE([Total SKUs Sold], 
+				    FactSalesOrderItem[yalla_status] = "yalla" -- placeholder
+				    )
+				```
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 185e293d-d233-4c9c-a56a-9bf58857c9b3
+
+		measure 'Yalla % (SKUs Sold)' = DIVIDE([Yalla SKUs Sold], [Total SKUs Sold],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: a7546824-2a73-420f-8910-96de90399bf9
+
+		measure 'Average Selling Price' = AVERAGE(FactSalesOrderItem[item_base_price_usd]) --placeholder
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: ee0d1233-8e48-47bb-ae29-a0acbf5fe553
+
+		measure 'Average Selling Price (Yalla)' = CALCULATE([Average Selling Price], FactSalesOrderItem[yalla_status] = "yalla")
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: 67e4e3f6-c418-4e3c-ad34-285cfa58808f
+
+		measure 'Average Selling Price (Non Yalla)' = CALCULATE([Average Selling Price], NOT(FactSalesOrderItem[yalla_status] = "Non-yalla"))--placeholder
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: a37ace34-129b-4e81-9c45-08d089338fbf
+
+		measure 'CR% (Gross Qty Sold / PDP Pageviews)' = DIVIDE([Gross Qty Sold],[PDP Pageviews],0)
+			formatString: 0%;-0%;0%
+			displayFolder: Sales Metrics
+			lineageTag: 274bca63-7952-43c3-91a6-42cdea4889ef
+
+		measure 'PDP Pageviews' = SUM(FactPDPViews[product_detail])
+			formatString: 0
+			displayFolder: Sales Metrics
+			lineageTag: 7d9ce2bd-3aa0-4176-b688-8a149ea31752
+
+		measure 'Gross Item Revenue Target by brand' = CALCULATE(SUM('FactDailyBrandTarget'[Value]), 'FactDailyBrandTarget'[kpi] = "net_sales")
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Target
+			lineageTag: 37e721d0-ff2b-4782-989c-ba96d579bf1d
+
+		measure 'Gross item Revenue Target Achieved % by brand' = DIVIDE([Total GMV],[Gross Item Revenue Target by brand],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Target
+			lineageTag: 7cc6ae65-6278-4b22-a997-0da80009ca97
+
+		measure 'Gross Margin Target by brand' = CALCULATE(SUM('FactDailyBrandTarget'[Value]), 'FactDailyBrandTarget'[kpi] = "margin_value")
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Target
+			lineageTag: 6e7f9a6d-f925-4945-b08a-27c9b7fa0675
+
+		measure 'Projected Revenue' = ```
+				
+				VAR _today = TODAY()
+				VAR _day_today = DAY(_today)
+				VAR _days_in_month = DAY(EOMONTH(_today, 0))
+				VAR _revenue_MTD = 
+				    CALCULATE(
+				        [Total GMV],
+				        FILTER(FactSalesOrderItem, MONTH(FactSalesOrderItem[date_ordered]) = MONTH(TODAY()) && YEAR(FactSalesOrderItem[date_ordered]) = YEAR(TODAY()))
+				    )
+				VAR _current_month = MONTH(_today)
+				VAR _max_month = MONTH(MAX(DimDate[Date]))
+				VAR _result = IF(
+				    _max_month = _current_month,
+				    DIVIDE(_revenue_MTD, _day_today, 0) * _days_in_month,
+				    0
+				)
+				RETURN
+				_result
+				
+				```
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Target
+			lineageTag: 41a94b69-82cf-4938-9d5b-beae1c35f63a
+
+			annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+		measure 'Gross Orders' = DISTINCTCOUNT(FactSalesOrderItem[order_id])
+			formatString: 0
+			displayFolder: Sales Metrics
+			lineageTag: 67c63388-9a4c-4f81-ba69-a8ce5d239727
+
+		measure 'Gross Item Revenue Target countrywise' = CALCULATE(SUM('FactDailyCommercialTarget'[Value]), 'FactDailyCommercialTarget'[kpi] = "net_sales")
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Target
+			lineageTag: f6dd01d5-0675-4df2-b170-49fd5f675712
+
+		measure 'GMV in Yalla %' = ```
+				
+				
+				VAR _max_possible_date = MAX(DimDate[Date])
+				VAR _last_actual_sale_date = 
+				    CALCULATE(
+				        MAX(FactSalesOrderItem[date_ordered]),
+				        REMOVEFILTERS(DimDate)
+				    )
+				VAR _effective_end_date = MIN(_max_possible_date, _last_actual_sale_date)
+				VAR _sales_start_date = _effective_end_date - 60 + 1
+				
+				// Get Yalla SKUs from selected week
+				VAR _yalla_skus_selected_week = 
+				    CALCULATETABLE(
+				        VALUES(FactSalesOrderItem[product_id]),
+				        FactSalesOrderItem[yalla_status] = "Yalla"
+				
+				    )
+				
+				// Calculate total GMV in L60 for denominator base
+				VAR _total_gmv_l60 = 
+				    CALCULATE(
+				        [Total GMV],
+				        DATESBETWEEN(DimDate[Date], _sales_start_date, _effective_end_date),
+				        REMOVEFILTERS(FactSalesOrderItem[product_id]) // Remove product filters but keep date
+				    )
+				
+				// Calculate 80% threshold
+				VAR _eighty_percent_threshold = _total_gmv_l60 * 0.8
+				
+				
+				VAR _top_80_percent_gmv = 
+				    CALCULATE(
+				        SUMX(
+				            TOPN(
+				                COUNTROWS(VALUES(FactSalesOrderItem[product_id])) * 0.8, // Approximate top 80% of SKUs
+				                VALUES(FactSalesOrderItem[product_id]),
+				                CALCULATE([Total GMV], DATESBETWEEN(DimDate[Date], _sales_start_date, _effective_end_date)),
+				                DESC
+				            ),
+				            CALCULATE([Total GMV], DATESBETWEEN(DimDate[Date], _sales_start_date, _effective_end_date))
+				        )
+				    )
+				
+				// Calculate Yalla GMV in L60
+				VAR _yalla_gmv_l60 = 
+				    CALCULATE(
+				        [Total GMV],
+				        DATESBETWEEN(DimDate[Date], _sales_start_date, _effective_end_date),
+				        FactSalesOrderItem[product_id] IN _yalla_skus_selected_week
+				    )
+				
+				RETURN 
+				    DIVIDE(_yalla_gmv_l60, _top_80_percent_gmv, 0)
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: bf6fe406-84f0-424f-8009-220528ce25c2
+
+		measure 'Gross Margin Target Countrywise' = CALCULATE(AVERAGE('FactDailyCommercialTarget'[Value]), 'FactDailyCommercialTarget'[kpi]= "margin_value")
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Target
+			lineageTag: a4e71ef5-fff3-4099-9c7a-b77cb776c2e9
+
+		measure 'Gross item Revenue Target Achieved % Countrywise' = DIVIDE([Total GMV],[Gross Item Revenue Target countrywise],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Target
+			lineageTag: 37708db1-339b-402b-8b95-dd951e8e8164
+
+		measure 'Live VQ %' = 0
+			formatString: 0
+			lineageTag: 80ad5661-2073-45c7-aaab-9ddbc205f8e8
+
+		measure 'OOS Ageing %' = ```
+				
+				// VAR TotalDays = COUNTROWS(DATESINPERIOD(DimDate[Date], MAX(DimDate[Date]), -60, DAY))
+				// VAR OOSDays = 
+				//     CALCULATE(
+				//         DISTINCTCOUNT(FactInventoryStock[product_id]),
+				//         FactInventoryStock[inventory_status] = "OOS",
+				//         DATESINPERIOD(DimDate[Date], MAX(FactInventoryStock[snapshot_date]), -60, DAY)
+				//     )
+				// RETURN DIVIDE(OOSDays, TotalDays, 0)
+				
+				VAR EndDate   = MAX ( FactInventoryStock[snapshot_date] )
+				VAR StartDate = EndDate - 60
+				
+				VAR SnapshotDays =
+				    CALCULATE (
+				        DISTINCTCOUNT ( FactInventoryStock[snapshot_date] ),
+				        FactInventoryStock[snapshot_date] >= StartDate,
+				        FactInventoryStock[snapshot_date] <= EndDate
+				    )
+				
+				VAR OOSDays =
+				    CALCULATE (
+				        DISTINCTCOUNT ( FactInventoryStock[snapshot_date] ),
+				        FactInventoryStock[snapshot_date] >= StartDate,
+				        FactInventoryStock[snapshot_date] <= EndDate,
+				        FactInventoryStock[inventory_status] = "OOS"
+				    )
+				
+				RETURN
+				    DIVIDE ( OOSDays, SnapshotDays, 0 )
+				
+				
+				
+				
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Stock Metrics
+			lineageTag: 8a73f1c0-1759-4ab8-80f2-672b4bf89e85
+
+		measure 'Selling SKUs' =
+				
+				/*
+				VAR _maxdate = MAX('Date'[Date])
+				VAR _60daysPrior = _maxdate - 1
+				
+				RETURN
+				CALCULATE(
+				    COUNT(sales_order_item[product_id]),
+				    sales_order_item[quantity_ordered] > 0,
+				    DATESBETWEEN(
+				        'Date'[Date],
+				        _60daysPrior,
+				        _maxdate
+				    ),
+				    REMOVEFILTERS('Date')
+				)*/
+				CALCULATE(
+				    DISTINCTCOUNT(FactSalesOrderItem[product_id]),
+				    FactSalesOrderItem[quantity_ordered] > 0
+				)
+			formatString: #,0
+			displayFolder: SKU Metrics
+			lineageTag: e7f8b324-2ded-4cb4-8209-12ea207be789
+
+		measure 'FC Quantity' =
+				
+				CALCULATE(
+				    SUM(FactInventoryStock[fc_qty]),
+				    'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				)
+			displayFolder: Stock Metrics
+			lineageTag: a924a1cc-b5a8-4698-9318-1652eefb1316
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Vendor Quantity' =
+				
+				CALCULATE(
+				    SUM(FactInventoryStock[vq_qty]),
+				    'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				)
+			displayFolder: Stock Metrics
+			lineageTag: ef240a54-e287-4e48-bd98-2d0e4c334699
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Average OOS Days' = ```
+				
+				VAR LatestStatusTable =
+				    SUMMARIZE(
+				        FactInventoryStock,
+				        FactInventoryStock[product_id],
+				        "LatestDate", MAX(FactInventoryStock[snapshot_date]),
+				        "LatestStatus", 
+				            CALCULATE(
+				                SELECTEDVALUE(FactInventoryStock[inventory_status]),
+				                LASTDATE(FactInventoryStock[snapshot_date])
+				            )
+				    )
+				
+				VAR OOSProducts = FILTER(LatestStatusTable, [LatestStatus] = "OOS")
+				
+				VAR Result =
+				    IF(
+				        COUNTROWS(OOSProducts) > 0,
+				        AVERAGEX(
+				            OOSProducts,
+				            VAR CurrentProduct = FactInventoryStock[product_id]
+				            RETURN
+				                CALCULATE(
+				                    COUNTROWS(FactInventoryStock),
+				                    FactInventoryStock[product_id] = CurrentProduct,
+				                    FactInventoryStock[inventory_status] = "OOS"
+				                )
+				        )
+				    )
+				RETURN Result
+				```
+			displayFolder: Stock Metrics
+			lineageTag: 143269c1-d888-48fc-8ec1-240c30d5e700
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Gross item Margin Target Achieved % by brand' = DIVIDE([Gross Margin],[Gross Margin Target by brand],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Target
+			lineageTag: 292a0e60-a1b3-41bb-a1c9-e38bfe1aa118
+
+		measure 'Gross Margin %' = ```
+				
+				// DIVIDE([Gross Margin],[Total Gross Item Cost],0) -- cost is a placeholder
+				
+				DIVIDE ( [Gross Margin], [Total GMV], 0 )
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Sales Metrics
+			lineageTag: 996d446a-a0aa-40c5-87b9-203e5623ae01
+
+		measure 'Stock Cover Days alter' = ```
+				
+				
+				VAR _latest_date = MAX(FactInventoryStock[snapshot_date])
+				VAR _sales_start_date = _latest_date - 60
+				
+				VAR _current_stock = [FC Quantity]
+				
+				VAR _avg_daily_sales = 
+				    CALCULATE(
+				        DIVIDE(
+				            SUM(FactSalesOrderItem[quantity_ordered]),
+				            DISTINCTCOUNT(FactSalesOrderItem[date_ordered])
+				        ),
+				        FactSalesOrderItem[date_ordered] >= _sales_start_date,
+				        FactSalesOrderItem[date_ordered] <= _latest_date
+				    )
+				
+				RETURN 
+				    IF(_avg_daily_sales > 0, 
+				        _current_stock / _avg_daily_sales, 
+				        BLANK()
+				    )
+				```
+			displayFolder: Stock Metrics
+			lineageTag: d6335445-a6e7-4ce8-b909-7b40ab64ba1f
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Yalla SKUs' = ```
+				
+				CALCULATE(
+				    DISTINCTCOUNT( FactInventoryStock[product_id] ),
+				    FactInventoryStock[inventory_status] = "yalla",
+				    'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				)
+				
+				```
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: f64063f3-03d5-472a-82b3-5f75ed562cf1
+
+		measure 'Non Yalla SKUs' = ```
+				
+				CALCULATE(
+				    DISTINCTCOUNT( FactInventoryStock[product_id] ),
+				    FactInventoryStock[inventory_status] = "non-yalla",
+				    'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				)
+				
+				
+				```
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 9ee23923-bf8b-4f08-bab9-ed635d8703c9
+
+		measure 'MumzNow SKUs' = ```
+				
+				CALCULATE(
+				    DISTINCTCOUNT( FactInventoryStock[product_id] ),
+				    FactInventoryStock[inventory_status] = "Mumznow",
+				    'DimDate'[Date] = MAX(FactInventoryStock[snapshot_date]),
+				    USERELATIONSHIP(DimDate[Date],FactInventoryStock[snapshot_date])
+				)
+				
+				
+				```
+			formatString: 0
+			displayFolder: SKU Metrics
+			lineageTag: 67bfac99-b1d7-44d0-aa2d-683d4a1a8175
+
+		measure 'Yalla % SKUs' = ```
+				Divide([Yalla SKUs] + [Mumznow SKUs], [Total SKU], 0)
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: a4021bdb-bccd-4ea6-ab0f-4fd3db399139
+
+		measure 'Non Yalla % SKUs' = ```
+				Divide([Non Yalla SKUs], [Total SKU], 0)
+				
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: 06e7605a-4377-4a64-a2d9-4e6c88efbeda
+
+		measure 'Revenue L60' = ```
+				
+				
+				VAR _latest_date = MAX(FactSalesOrderItem[date_ordered])
+				VAR _sales_start_date = _latest_date - 60
+				
+				VAR _result = 
+				    CALCULATE(
+				            [Total GMV]
+				        ,
+				        FactSalesOrderItem[date_ordered] >= _sales_start_date,
+				        FactSalesOrderItem[date_ordered] <= _latest_date
+				    )
+				
+				RETURN 
+				_result
+				```
+			lineageTag: 88eddece-c52c-4304-bdb7-02bbe5b2d228
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Gross Item Cost' =
+				SUMX (
+				    FactSalesOrderItem,
+				    FactSalesOrderItem[item_base_cost_usd]-- * FactSalesOrderItem[quantity_ordered]
+				)
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Sales Metrics
+			lineageTag: ae27d2b1-86c2-4d47-a9f1-a3e8a7f960d5
+
+		measure 'Revenue L60 v2' = ```
+				
+				VAR _max_possible_date = MAX(DimDate[Date])  // Respects visual date filters
+				VAR _last_actual_sale_date = 
+				    CALCULATE(
+				        MAX(FactSalesOrderItem[date_ordered]),
+				        REMOVEFILTERS(DimDate)  // Finds true last sale date in full data
+				    )
+				// Use the earlier of either:
+				// 1) The max filtered date, or 
+				// 2) The last actual sale date
+				VAR _effective_end_date = MIN(_max_possible_date, _last_actual_sale_date)
+				VAR _sales_start_date = _effective_end_date - 60
+				VAR results =     CALCULATE(
+				        [Total GMV],
+				        DATESBETWEEN(
+				            DimDate[Date],
+				            _sales_start_date,
+				            _effective_end_date
+				        )
+				    )
+				RETURN
+				results
+				```
+			lineageTag: cd7a3eb3-89e5-4fc4-91aa-20bb89d22f32
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Stock COver days with calc column' = ```
+				CALCULATE(SUM(FactInventoryStock[Stock Cover Days col]),
+				    'DimDate'[Date]
+				        = MAX ( FactInventoryStock[snapshot_date] )-1,
+				    USERELATIONSHIP ( DimDate[Date], FactInventoryStock[snapshot_date] ))
+				
+				```
+			lineageTag: adce744a-4eda-4d0b-9233-79ffd098f94d
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'OOS Aging % v2' = ```
+				
+				 
+				VAR EndDate = MAX(FactInventoryStock[snapshot_date])
+				VAR StartDate = EndDate - 59
+				VAR TotalDays = DATEDIFF(StartDate, EndDate, DAY) + 1
+				
+				VAR OOSDaysPerProduct = 
+				    CALCULATE(
+				        DISTINCTCOUNT(FactInventorystock[product_id]),
+				        FactInventorystock[inventory_status] = "OOS",
+				        FactInventorystock[snapshot_date] >= StartDate,
+				        FactInventorystock[snapshot_date] <= EndDate,
+				        VALUES(FactInventorystock[product_id])  // Group by product
+				    )
+				
+				RETURN
+				    DIVIDE(OOSDaysPerProduct, TotalDays, 0)
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: c7353337-0031-4d7b-8551-b4793b7a85d6
+
+		measure 'Quantity sold by SKU' = SUM(FactTopSKUs[sku_quantity])
+			lineageTag: 5017cbce-04df-4e9d-9f76-a9ed4289e49d
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Mumznow % SKUs' = Divide([Mumznow SKUs], [Total SKU], 0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: f8129046-2005-48f2-81c5-62ca8c246de1
+
+		measure 'Yalla % SKUs - Battle Tracker' = Divide([Yalla SKUs] , [Total SKU], 0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: SKU Metrics
+			lineageTag: 4c0d6fd4-7e00-464c-845c-35fca7c139aa
+
+		measure 'Gross Margin % Achieved' = ```
+				
+				DIVIDE ( [Gross Margin %], [Gross Margin % Target], 0 )
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Target
+			lineageTag: 49a95a3b-6bbe-44c8-aeb6-431e9c429b47
+
+		measure Rolling_60D_GMV = ```
+				
+				CALCULATE (
+				    [Total GMV],
+				    DATESINPERIOD (
+				        'DimDate'[Date],          -- your date table
+				        MAX ( 'DimDate'[Date] ),  -- last visible date in current selection
+				        -60, DAY                  -- look back 60 days
+				    )
+				)
+				
+				```
+			displayFolder: Sales Metrics
+			lineageTag: 37fe5e8a-17bc-46f9-abb7-45f76cd0e404
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure PageFilter_ValidMaxDate = ```
+				
+				VAR MaxDimDate  = MAX ( 'DimDate'[Date] )
+				VAR MaxFactDate =
+				    CALCULATE ( MAX ( FactSalesOrderItem[date_ordered] ), ALL ( 'DimDate' ) )
+				RETURN IF ( MaxDimDate <= MaxFactDate, 1, 0 )
+				
+				```
+			formatString: 0
+			lineageTag: d5e47e4a-298f-46c5-84db-9d85860976c0
+
+		measure 'Yalla %' = ```
+				
+				VAR MaxDateInCtx =
+				    // guard against future dates in DimDate
+				    MIN ( MAX ( 'DimDate'[Date] ), CALCULATE ( MAX ( FactSalesOrderItem[date_ordered] ) ) )
+				VAR StartDate = MaxDateInCtx - 60
+				
+				-- per-product GMV in the last 60 days
+				VAR L60_ByProduct =
+				    ADDCOLUMNS (
+				        VALUES ( FactSalesOrderItem[product_id] ),
+				        "gmv_l60",
+				            CALCULATE (
+				                [Total GMV],                                -- <-- your existing GMV measure
+				                FactSalesOrderItem[date_ordered] >= StartDate,
+				                FactSalesOrderItem[date_ordered] <= MaxDateInCtx
+				            )
+				    )
+				VAR L60_Total = SUMX ( L60_ByProduct, [gmv_l60] )
+				VAR Target80 = 0.8 * L60_Total
+				
+				-- cumulative GMV (descending) to find the cutoff that reaches ≥ 80%
+				VAR WithCum =
+				    ADDCOLUMNS (
+				        L60_ByProduct,
+				        "cum_l60",
+				            VAR g = [gmv_l60]
+				            RETURN CALCULATE ( SUMX ( L60_ByProduct, [gmv_l60] ), FILTER ( L60_ByProduct, [gmv_l60] >= g ) )
+				    )
+				VAR CutoffGmv = MINX ( FILTER ( WithCum, [cum_l60] >= Target80 ), [gmv_l60] )
+				
+				-- the product set that makes up (at least) 80% of GMV
+				VAR TopSetIDs =
+				    SELECTCOLUMNS ( FILTER ( L60_ByProduct, [gmv_l60] >= CutoffGmv ), "product_id", FactSalesOrderItem[product_id] )
+				
+				-- latest inventory snapshot date within the same (week/date) context
+				VAR LatestSnap = CALCULATE ( MAX ( FactInventoryStock[snapshot_date] ) )
+				
+				-- products that are Yalla on that snapshot date
+				VAR YallaIDs =
+				    CALCULATETABLE (
+				        VALUES ( FactInventoryStock[product_id] ),
+				        FactInventoryStock[snapshot_date] = LatestSnap,
+				        FactInventoryStock[inventory_status] = "Yalla"
+				    )
+				
+				-- intersection: top 80% products ∩ currently Yalla
+				VAR YallaTopIDs = INTERSECT ( TopSetIDs, YallaIDs )
+				
+				-- numerator: last-60-day GMV of those intersected products
+				VAR Numerator =
+				    SUMX (
+				        FILTER ( L60_ByProduct, CONTAINSROW ( YallaTopIDs, FactSalesOrderItem[product_id] ) ),
+				        [gmv_l60]
+				    )
+				RETURN
+				    DIVIDE ( Numerator, Target80 )
+				
+				```
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 3023470d-ce50-4a2e-b403-e2d34e820d73
+
+		measure GMV_USD = ```
+				
+				VAR SelectedCountry =
+				    SELECTEDVALUE( DimCountry[Country] )
+				
+				VAR GMV = SUMX(FactSalesOrderItem, FactSalesOrderItem[ns_rate_amount]*FactSalesOrderItem[ns_quantity_ordered] )
+				    
+				
+				VAR GMV_InAED =
+				    IF(
+				        SelectedCountry = "KSA",
+				        GMV * 0.98,   // convert SAR → AED
+				        GMV         // already AED if UAE
+				    )
+				
+				VAR AED_to_USD = 3.673
+				
+				RETURN
+				    GMV_InAED / AED_to_USD
+				
+				```
+			displayFolder: Sales Metrics
+			lineageTag: ca17b31a-943a-408d-af28-be8ead10f52d
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		partition 'Key Measures' = m
+			mode: import
+			source =
+					let
+					    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+					    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+					    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+					in
+					    #"Removed Columns"
+
+		annotation PBI_ResultType = Table
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
+
+		annotation PBI_NavigationStepName = Navigation
+

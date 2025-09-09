@@ -1,0 +1,106 @@
+table KPIs
+	lineageTag: abd1deab-c54a-45ef-b84a-5354c5925318
+
+	measure 'Selected Measure' = ```
+			
+			
+			VAR SelectedKPI = SELECTEDVALUE(KPIs[KPIs])
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    SelectedKPI = "Gross Margin",[Gross Margin],
+			    SelectedKPI = "Gross Qty Sold",[Gross Qty Sold],
+			    SelectedKPI = "Total Gross Item Revenue",[Total GMV],
+			    SelectedKPI = "Total Gross Qty Sold",[Total Gross Qty Sold],
+			    SelectedKPI = "Yalla gross Item Revenue",[Yalla gross Item Revenue],
+			    SelectedKPI = "Yalla Gross Qty Sold",[Yalla Gross Qty Sold],
+			    SelectedKPI = "Total SKU",[Total SKU],
+			    SelectedKPI = "Total SKUs Live",[Total SKUs Live],
+			    SelectedKPI = "OOS SKUs",[OOS SKUs],
+			    SelectedKPI = "Total Yalla SKUs Live",[Total Yalla SKUs Live],
+			    SelectedKPI = "Total Stock Available",[Total Stock Available],
+			    SelectedKPI = "Total Stock Available Value",[Total Stock Available Value],
+			    SelectedKPI = "Total Stock Committed",[Total Stock Committed],
+			    SelectedKPI = "Total Stock Committed Value",[Total Stock Committed Value],
+			    SelectedKPI = "Yalla Available Stock",[Yalla Available Stock],
+			    SelectedKPI = "Yalla Available Stock Value",[Mumznow Available Stock Value],
+			    SelectedKPI = "Non Yalla Available Stock",[Non Yalla Available Stock],
+			    SelectedKPI = "Non Yalla Available Stock Value",[Non Yalla Available Stock Value],
+			    BLANK()
+			    )
+			
+			```
+		lineageTag: 8c37f9da-719b-4e5e-803a-180f80db79b0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'KPI Selected Measure' = ```
+			SELECTEDMEASURE()
+			
+			```
+		lineageTag: 919496d2-3ec9-472b-a931-a38bd529d815
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KPIs
+		lineageTag: 06c175eb-78d1-4a6b-8039-40d765ff2b15
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'KPIs Order'
+
+		relatedColumnDetails
+			groupByColumn: 'KPIs Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KPIs Fields'
+		isHidden
+		lineageTag: 436eb970-ab35-41b9-92ae-2699de6eaabd
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'KPIs Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KPIs Order'
+		isHidden
+		formatString: 0
+		lineageTag: d9c3ccf3-7d3c-43ed-aaa1-3af6f43b78f4
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = calculated
+		mode: import
+		source =
+				{
+				    ("Gross Margin", NAMEOF('Key Measures'[Gross Margin]), 0),
+				    ("Gross Qty Sold", NAMEOF('Key Measures'[Gross Qty Sold]), 1),
+				    ("Total Gross Item Revenue", NAMEOF('Key Measures'[Total GMV]), 2),
+				    ("Total Gross Qty Sold", NAMEOF('Key Measures'[Total Gross Qty Sold]), 3),
+				    ("Yalla gross Item Revenue", NAMEOF('Key Measures'[Yalla gross Item Revenue]), 4),
+				    ("Yalla Gross Qty Sold", NAMEOF('Key Measures'[Yalla Gross Qty Sold]), 5),
+				    ("Total SKU", NAMEOF('Key Measures'[Total SKU]), 6),
+				    ("Total SKUs Live", NAMEOF('Key Measures'[Total SKUs Live]), 7),
+				    ("OOS SKUs", NAMEOF('Key Measures'[OOS SKUs]), 8),
+				    ("Total Yalla SKUs Live", NAMEOF('Key Measures'[Total Yalla SKUs Live]), 9),
+				    ("Total Stock Available", NAMEOF('Key Measures'[Total Stock Available]), 10),
+				    ("Total Stock Available Value", NAMEOF('Key Measures'[Total Stock Available Value]), 11),
+				    ("Total Stock Committed", NAMEOF('Key Measures'[Total Stock Committed]), 12),
+				    ("Total Stock Committed Value", NAMEOF('Key Measures'[Total Stock Committed Value]), 13),
+				    ("Yalla Available Stock", NAMEOF('Key Measures'[Yalla Available Stock]), 14),
+				    ("Yalla Available Stock Value", NAMEOF('Key Measures'[Mumznow Available Stock Value]), 15),
+				    ("Non Yalla Available Stock", NAMEOF('Key Measures'[Non Yalla Available Stock]), 16),
+				    ("Non Yalla Available Stock Value", NAMEOF('Key Measures'[Non Yalla Available Stock Value]), 17)
+				}
+
+	annotation PBI_Id = 42b0c5d95a96445c8ae7bc09de34a5ba
+

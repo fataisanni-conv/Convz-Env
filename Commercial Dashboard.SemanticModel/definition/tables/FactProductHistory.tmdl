@@ -1,0 +1,48 @@
+table FactProductHistory
+	lineageTag: 5fcce7f5-1601-40ea-8a8e-4790531b88bf
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4ea1dcff-a7a9-4a36-8871-fc6ec9b846e4
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_live
+		dataType: string
+		lineageTag: 605c2103-c852-4420-8f30-6e5238e0ddc7
+		summarizeBy: none
+		sourceColumn: is_live
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3380d24f-ff6d-41dd-92e6-3d0e60b55902
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition FactProductHistory = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    product_history_View = gold_commercial_Schema{[Name="product_history",Kind="View"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(product_history_View,{"product_id", "is_live", "snapshot_date"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

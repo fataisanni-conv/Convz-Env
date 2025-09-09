@@ -1,0 +1,36 @@
+table DimBusinessModel
+	lineageTag: a846c6ae-4cab-4083-af57-b4adfbd11646
+
+	column brand
+		dataType: string
+		lineageTag: c7e0d813-9e84-4cf2-b558-e5cbdd6c441b
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_model
+		dataType: string
+		lineageTag: 697a978d-e811-42fc-8464-a6fb724d694d
+		summarizeBy: none
+		sourceColumn: business_model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimBusinessModel = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    business_model_brand_list_Table = gold_commercial_Schema{[Name="business_model_brand_list",Kind="Table"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(business_model_brand_list_Table,{"brand", "type"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"type", "business_model"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

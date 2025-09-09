@@ -1,0 +1,74 @@
+/// Select the date you want the Date dimension to start from. The date will start from the 1st January of the selected year
+expression StartYear =
+		let
+		    Source = 2018 meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type number]
+		in
+		    Source
+	lineageTag: 18793e6d-5897-4cf6-ba34-9a46600ebb85
+	queryGroup: 'Date Table\Configuration'
+
+	annotation PBI_ResultType = Number
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Select the date you want the Date dimension to end. The date will be the 31st December of the selected year
+expression EndYear =
+		let
+		    Source = 2025 meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type number]
+		in
+		    Source
+	lineageTag: dbbf5d07-172c-43d1-9c93-77315b1e5f1f
+	queryGroup: 'Date Table\Configuration'
+
+	annotation PBI_ResultType = Number
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Which month does your Fiscal year start? Enter the month number as a number. For example, January = 1, July = 7
+expression FiscalYearStartMonth =
+		let
+		    Source = 7 meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type any, List = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}, DefaultValue = 1]
+		in
+		    Source
+	lineageTag: 9daa4149-d16b-438c-9339-f2d03714b831
+	queryGroup: 'Date Table\Configuration'
+
+	annotation PBI_ResultType = Number
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Which day of the week should start the week?
+/// 0 = Sunday
+/// 1 = Monday
+/// 2 = Tuesday
+/// 3 = Wednesday
+/// 4 = Thursday
+/// 5 = Friday
+/// 6 = Saturday
+expression WeekStartDay =
+		let
+		    Source = 1 meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type number, List = {0, 1, 2, 3, 4, 5, 6}, DefaultValue = 1]
+		in
+		    Source
+	lineageTag: b68a68f5-c47f-48f6-ae9b-133a6e35d8c7
+	queryGroup: 'Date Table\Configuration'
+
+	annotation PBI_ResultType = Number
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression inventory_stock =
+		let
+		    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+		    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+		    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+		    inventory_stock_View = gold_commercial_Schema{[Name="inventory_stock",Kind="View"]}[Data],
+		    #"Removed Other Columns" = Table.SelectColumns(inventory_stock_View,{"snapshot_date", "snapshot_type", "country", "item_id", "sku", "magento_name", "item_brand", "item_date_last_modified", "location_date_last_modified", "sku_date_key", "retail_price_usd", "cost_price_usd", "current_retail_price", "last_purchase_price", "item_average_cost", "location_total_value", "fc_qty", "qty_on_hand", "vq_uae", "vq_ksa", "quantity_committed", "location_on_order", "quantity_in_transit"})
+		in
+		    #"Removed Other Columns"
+	lineageTag: a05a7584-486a-4cc8-9cb3-ace8245c546a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

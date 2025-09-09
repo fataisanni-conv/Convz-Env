@@ -1,0 +1,120 @@
+table DimWeek
+	lineageTag: c275db11-4776-4287-b88c-cd12ceffd3aa
+
+	column 'Start of Week'
+		formatString: General Date
+		lineageTag: 3d443f12-7c8c-4b39-9192-2f7c6628eee2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DimDate[Start of Week]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'End of Week'
+		formatString: Short Date
+		lineageTag: 88e2b388-8799-4459-8ea3-33e9b44452b8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DimDate[End of Week]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Key'
+		lineageTag: 7a4dcdde-b03e-4f9b-955d-1ed0bae5935f
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [Week Key]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Week Start DimDate'
+		formatString: General Date
+		lineageTag: 2cd5e891-8045-43b5-8f94-c7190c64570e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week Start DimDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week End DimDate'
+		formatString: General Date
+		lineageTag: 34026222-626f-43c1-9d0d-b51ac346fa87
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week End DimDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Range'
+		lineageTag: 2422beb5-d584-4718-93de-2b6d70e4d800
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week Range]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Range (Sort)'
+		lineageTag: 088cc058-4061-48f1-a714-6976c43fcc23
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Week Range (Sort)]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Year
+		formatString: 0
+		lineageTag: 2cce6275-c130-4769-956d-239af9435867
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		lineageTag: 0457c587-9088-4f1a-a5e5-621ca89460f1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'WeekNum (Mon)'
+		formatString: 0
+		lineageTag: 7cde0de8-8bd8-4fd7-a72c-e4724124075d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [WeekNum (Mon)]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimWeek = calculated
+		mode: import
+		source = ```
+				
+				VAR BaseWeeks =
+				    SUMMARIZE (
+				        'DimDate',
+				        'DimDate'[Start of Week],
+				        'DimDate'[End of Week]
+				    )
+				RETURN
+				ADDCOLUMNS (
+				    BaseWeeks,
+				    "Week Key",            VALUE ( FORMAT ( [End of Week], "yyyyMMdd" ) ),         -- surrogate key
+				    "Week Start DimDate",     [Start of Week],
+				    "Week End DimDate",       [End of Week],
+				    "Week Range",          FORMAT ( [Start of Week], "yyyy-MM-dd" ) & " - " & FORMAT ( [End of Week], "yyyy-MM-dd" ),
+				    "Week Range (Sort)",   VALUE ( FORMAT ( [Start of Week], "yyyyMMdd" ) ),
+				    "Year",                YEAR ( [End of Week] ),
+				    "Month Name",          FORMAT ( [End of Week], "MMM yyyy" ),
+				    "WeekNum (Mon)",       WEEKNUM ( [End of Week], 2 )
+				)
+				
+				```
+
+	annotation PBI_Id = b8161876350b497da5a70a578e1df3db
+

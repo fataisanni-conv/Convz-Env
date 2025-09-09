@@ -1,0 +1,142 @@
+/// Lists all of the DAX Measures in the Semantic Model
+table '_DAX Measures'
+	lineageTag: cb1c28d6-1de5-4833-bd41-6ef9dc8f3437
+
+	column '_Measure ID'
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 9a17a42f-5fd0-45cd-ad3e-c2c75484b3d3
+		summarizeBy: count
+		sourceColumn: [ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		lineageTag: b8a671ad-e58d-4bad-b532-5b83ad7d2371
+		isDefaultLabel
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Table
+		lineageTag: d94c1d83-7b84-42cd-8f56-2bbe18d65276
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Table]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		lineageTag: a9a68567-6041-44db-a43c-49abb4a38efd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Type'
+		lineageTag: f52dc891-c5ed-483e-a2fa-a6f551843cb6
+		summarizeBy: none
+		sourceColumn: [DataType]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expression
+		lineageTag: 4eb10559-8fef-4786-8e47-ea1b9dd6bfa3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Expression]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Format String'
+		lineageTag: aed8a416-6087-4511-8b3e-e476c66f4e83
+		summarizeBy: none
+		sourceColumn: [FormatString]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Hidden'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 54eef34e-7f08-44ae-badf-07931e234b0e
+		summarizeBy: none
+		sourceColumn: [IsHidden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		lineageTag: 47fab6b4-b3cf-45c8-a272-799ea8eb3889
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [State]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_KPI ID'
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 4a698d9e-751e-4a02-9231-27b035dc8fa9
+		summarizeBy: count
+		sourceColumn: [KPIID]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
+
+	column 'Is Simple Measure'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 34ed7820-edf3-4d2f-98d4-88078ec9cccf
+		summarizeBy: none
+		sourceColumn: [IsSimpleMeasure]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Display Folder'
+		lineageTag: 728a372b-1b14-4015-90ab-3bf9002c30ce
+		summarizeBy: none
+		sourceColumn: [DisplayFolder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Detail Rows Definition'
+		lineageTag: 88a4e439-aa3f-4767-a509-d965bdacdb04
+		summarizeBy: none
+		sourceColumn: [DetailRowsDefinition]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Category'
+		lineageTag: fae02cc4-d5f1-4b78-b6d5-8567d5970102
+		summarizeBy: none
+		sourceColumn: [DataCategory]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Format String Definition'
+		lineageTag: dea120f9-ad03-4f73-80fc-5882afb7493a
+		summarizeBy: none
+		sourceColumn: [FormatStringDefinition]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lineage Tag'
+		lineageTag: efee01e5-c676-4200-8038-e95254efba3d
+		summarizeBy: none
+		sourceColumn: [LineageTag]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '_DAX Measures' = calculated
+		mode: import
+		source = INFO.VIEW.MEASURES()
+
+	annotation PBI_Id = 7bc88f6f9bab4f87a75d8fc533e15460
+
+	annotation TabularEditor_TableGroup = Documentation
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS","REDUCE_USAGE_OF_CALCULATED_TABLES"]}
+

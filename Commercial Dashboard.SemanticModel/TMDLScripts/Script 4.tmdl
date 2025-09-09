@@ -1,0 +1,150 @@
+createOrReplace
+
+	/// A list of all the Relationships between tables in the Semantic Model
+	table _Relationships
+		lineageTag: b58dad00-773e-4625-87dd-bb6c47385a92
+
+		column '_Relationship ID'
+			isHidden
+			formatString: 0
+			isAvailableInMdx: false
+			lineageTag: c278e375-9595-4272-a5d9-8b9f976e8d6f
+			isDefaultLabel
+			summarizeBy: count
+			sourceColumn: [ID]
+
+			annotation SummarizationSetBy = Automatic
+
+		column Name
+			lineageTag: 0e7e4878-876e-416e-8848-689dcb3c8507
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Name]
+
+			annotation SummarizationSetBy = Automatic
+
+		column Relationship
+			lineageTag: a8d87fff-a83f-434b-9a68-ce7610114f7d
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Relationship]
+
+			annotation SummarizationSetBy = Automatic
+
+		column Model
+			lineageTag: 496de6bf-7d87-4986-b28d-c047f5583f62
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Model]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Is Active'
+			formatString: """TRUE"";""TRUE"";""FALSE"""
+			lineageTag: 7a6fe10d-a737-4627-b98c-125885ff0b3d
+			summarizeBy: none
+			sourceColumn: [IsActive]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Cross Filtering Behavior'
+			lineageTag: 2313de88-700e-4de4-a378-e9a314861042
+			summarizeBy: none
+			sourceColumn: [CrossFilteringBehavior]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Rely On Referential Integrity'
+			formatString: """TRUE"";""TRUE"";""FALSE"""
+			lineageTag: 8effc271-2843-4eb6-8e51-126018a648f1
+			summarizeBy: none
+			sourceColumn: [RelyOnReferentialIntegrity]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'From Table'
+			lineageTag: 33459234-7594-43e2-a836-09856ed31075
+			summarizeBy: none
+			sourceColumn: [FromTable]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'From Column'
+			lineageTag: 5f3fa9e5-b95c-42c9-915c-2bbfa98bbe01
+			summarizeBy: none
+			sourceColumn: [FromColumn]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'From Cardinality'
+			lineageTag: 1a8787d1-a997-41ca-89eb-7d7fe80fe729
+			summarizeBy: none
+			sourceColumn: [FromCardinality]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'To Table'
+			lineageTag: d3456f94-4b3c-43c2-a5b0-3999df740891
+			summarizeBy: none
+			sourceColumn: [ToTable]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'To Column'
+			lineageTag: 97ae17a1-9ba3-406d-a3ea-1008dc4485f6
+			summarizeBy: none
+			sourceColumn: [ToColumn]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'To Cardinality'
+			lineageTag: 47af45fc-9d66-46ae-b7c0-ebe381f26c34
+			summarizeBy: none
+			sourceColumn: [ToCardinality]
+
+			annotation SummarizationSetBy = Automatic
+
+		column State
+			lineageTag: 5524a89c-857b-4672-bf14-d6de3d6c5e31
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [State]
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Security Filtering Behavior'
+			lineageTag: 0624a2a9-15d2-4954-9a33-bc3d881f67f8
+			summarizeBy: none
+			sourceColumn: [SecurityFilteringBehavior]
+
+			annotation SummarizationSetBy = Automatic
+
+		column Cardinality =
+				IF(
+				    _Relationships[From Cardinality] = "Many" && _Relationships[To Cardinality] = "One",
+				    "Many-to-One (*:1)",
+				    IF(
+				        _Relationships[From Cardinality] = "Many" && _Relationships[To Cardinality] = "Many",
+				        "Many-to-Many (*:*)",
+				        IF(
+				            _Relationships[From Cardinality] = "One" && _Relationships[To Cardinality] = "One",
+				            "One-to-One (1:1)",
+				            IF( _Relationships[From Cardinality] = "One" && _Relationships[To Cardinality] = "Many", "One-to-Many (1:*)", BLANK( ) )
+				        )
+				    )
+				)
+			lineageTag: c331f74b-a1ce-43f8-be8a-a6bdb1c5627b
+			summarizeBy: none
+
+			annotation SummarizationSetBy = Automatic
+
+		partition _Relationships = calculated
+			mode: import
+			source = INFO.VIEW.RELATIONSHIPS()
+
+		annotation PBI_Id = 45561be14a03486f85dea3b538792a7f
+
+		annotation TabularEditor_TableGroup = Documentation
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS","REDUCE_USAGE_OF_CALCULATED_TABLES"]}
+

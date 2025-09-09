@@ -1,0 +1,206 @@
+table FactInventoryStock
+	lineageTag: a4858c1e-7264-4eb7-9ead-44ce3d5389a0
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 08bccba8-f881-4ab1-9b6e-a5719b2fbc32
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_aging_bucket
+		dataType: string
+		lineageTag: dd831ebf-14f2-46a7-aa9e-fa86f4084532
+		summarizeBy: none
+		sourceColumn: stock_aging_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c44336f0-bef5-4f62-884d-df1af6bf9301
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column country
+		dataType: string
+		lineageTag: 6734f4c7-45fa-4a97-b653-002102d7c863
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_location
+		dataType: string
+		lineageTag: 3cb2cbed-5ac0-405c-ae14-2e31e09f9d1b
+		summarizeBy: none
+		sourceColumn: base_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column fc_qty
+		dataType: double
+		lineageTag: 4d36de09-5944-419c-8071-04f87509273e
+		summarizeBy: sum
+		sourceColumn: fc_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vq_ksa
+		dataType: double
+		lineageTag: 893cc97b-26e9-405e-8061-b4261737413c
+		summarizeBy: sum
+		sourceColumn: vq_ksa
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vq_uae
+		dataType: double
+		lineageTag: 88f4eef6-0622-4722-9810-fa836a9abcc8
+		summarizeBy: sum
+		sourceColumn: vq_uae
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vq_qty
+		dataType: double
+		lineageTag: 821dda68-b233-4b00-856d-cb41e9b97682
+		summarizeBy: sum
+		sourceColumn: vq_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column committed_qty
+		dataType: double
+		lineageTag: 866b3a8f-dbf5-40ea-9cf2-d7f2e1153bb8
+		summarizeBy: sum
+		sourceColumn: committed_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_price_usd
+		dataType: double
+		lineageTag: 1ee4ef6d-ad80-4565-848f-6e3e60ac2ff3
+		summarizeBy: sum
+		sourceColumn: cost_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column inventory_status
+		dataType: string
+		lineageTag: ec872dd6-aca3-49f5-b7ca-0232b62221bc
+		summarizeBy: none
+		sourceColumn: inventory_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_qty_sold_l60d
+		dataType: double
+		lineageTag: bd53acb5-a940-4eef-921f-e2f021785fce
+		summarizeBy: sum
+		sourceColumn: avg_qty_sold_l60d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rop_flag
+		dataType: string
+		lineageTag: ac186480-3511-46cc-aab5-b2c03cc603fe
+		summarizeBy: none
+		sourceColumn: rop_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_receive_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 435ba9a9-f4f3-4edd-b7d7-248f1dd2c0ad
+		summarizeBy: none
+		sourceColumn: last_receive_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Total Qty' = IF(FactInventoryStock[fc_qty] > 0, FactInventoryStock[fc_qty], FactInventoryStock[vq_qty])
+		lineageTag: 1079ec83-5aea-4d65-8efc-7b0aa8b184e1
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Stock Cover Bucket' = ```
+			
+			IF(
+			    FactInventoryStock[Stock Cover Days col] > 140, "20+ Weeks Stock Cover",
+			    IF(FactInventoryStock[Stock Cover Days col]  > 70, "10+ Weeks Stock Cover",
+			    "Less than 10 Weeks Stock Cover"
+			    ))
+			
+			```
+		lineageTag: dd1c0bd5-05e8-4188-9ee1-502f5731e858
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock Cover Days col' = DIVIDE(FactInventoryStock[fc_qty],FactInventoryStock[avg_qty_sold_l60d],0)
+		lineageTag: f4f2b8f2-8435-460d-8257-850a01fcc427
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Stock Cover Status' = ```
+			
+			IF(
+			    FactInventoryStock[Stock Cover Days col] <14 && FactInventoryStock[country] = "UAE", "Low in Stock UAE",
+			    IF(FactInventoryStock[Stock Cover Days col]  < 28 && FactInventoryStock[country] = "KSA", "Low in Stock KSA",
+			    IF(FactInventoryStock[Stock Cover Days col]  > 84, "Overstocked",
+			    "Safe Stock"
+			    )))
+			
+			```
+		lineageTag: 8dc00ae7-1638-4c53-a4bc-42bd201b6073
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactInventoryStock = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    inventory_stock_availability_status_View = gold_commercial_Schema{[Name="inventory_stock_availability_status",Kind="Table"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(inventory_stock_availability_status_View,{"ns_mg_product_id", "stock_aging_bucket", "snapshot_date", "country", "base_location", "fc_qty", "vq_ksa", "vq_uae", "vq_qty", "committed_qty", "cost_price_usd", "inventory_status", "avg_qty_sold_l60d", "rop_flag", "last_receive_date"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"ns_mg_product_id", "product_id"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

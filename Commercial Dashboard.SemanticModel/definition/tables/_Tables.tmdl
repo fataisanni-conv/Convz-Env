@@ -1,0 +1,121 @@
+/// A list of all the tables in the Semantic Model
+table _Tables
+	lineageTag: a12824f8-f396-4e61-8d3a-7a5354462a6c
+
+	column '_Table ID'
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 5aa6ba2e-883b-4da3-b873-2216fbdecefa
+		summarizeBy: none
+		sourceColumn: [ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Table Name'
+		isKey
+		lineageTag: 659231d6-9f6d-4239-8df8-9793af35f169
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: [Name]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
+
+	column Model
+		lineageTag: b654f931-9323-427a-8f9d-9977775d71f0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Model]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Category'
+		lineageTag: 23b50b39-5796-4443-8f22-6dc6a29a7480
+		summarizeBy: none
+		sourceColumn: [DataCategory]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		lineageTag: 2a062f18-300f-465f-b610-e5dfeac72d45
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Hidden?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c355f482-b586-4a46-b89e-ecf39c007a26
+		summarizeBy: none
+		sourceColumn: [IsHidden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Storage Mode'
+		lineageTag: 70ee7f84-316a-4ddd-bb50-ca6c550e13f7
+		summarizeBy: none
+		sourceColumn: [StorageMode]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Table Storage'
+		lineageTag: 57e20956-8839-441f-8d8a-2c2d812bd5dc
+		summarizeBy: none
+		sourceColumn: [TableStorage]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expression
+		lineageTag: 3d0a9260-bf97-49c3-ac6e-4b3cca50c8fd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Expression]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Show As Variation Only?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7ece421b-ebe7-416b-8a15-557d7f61184e
+		summarizeBy: none
+		sourceColumn: [ShowAsVariationOnly]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Private?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 299b69a5-eabc-405e-a5fe-d8e9d238131a
+		summarizeBy: none
+		sourceColumn: [IsPrivate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Calculation Group Precedence'
+		formatString: 0
+		lineageTag: 22fa056d-fcfc-45bf-818c-00e9505d0508
+		summarizeBy: none
+		sourceColumn: [CalculationGroupPrecedence]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lineage Tag'
+		lineageTag: 1fdae9cf-285f-4ca9-a53c-5e2d47bb2696
+		summarizeBy: none
+		sourceColumn: [LineageTag]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Tables = calculated
+		mode: import
+		source = ```
+				INFO.VIEW.TABLES() 
+				```
+
+	annotation PBI_Id = bf7920e477ab4fcd96a178a28a96d790
+
+	annotation TabularEditor_TableGroup = Documentation
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES"]}
+

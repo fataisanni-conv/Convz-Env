@@ -1,0 +1,54 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-150
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Date Table'
+
+	annotation PBI_QueryGroupOrder = 2
+
+/// Set these parameters to configure your Date table
+queryGroup 'Date Table\Configuration'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBIDesktopVersion = 2.145.1602.0 (25.07)+10647c9fa319b5e39936cdb21328038c371d1fe4
+
+annotation PBI_QueryOrder = ["StartYear","EndYear","FiscalYearStartMonth","WeekStartDay","DimDate","Key Measures","inventory_stock","DimProduct","DimAVNBrands","DimCountry","FactSalesOrderItem","FactInventoryStock","FactPDPViews","FactProductHistory","FactDailyBrandTarget","FactDailyCommercialTarget","FactTopSKUs","DimBusinessModel","Battletracker Calculations","FactWeeklyBattleTracker"]
+
+annotation __TEdtr = 1
+
+annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_EXCESSIVE_BI-DIRECTIONAL_OR_MANY-TO-MANY_RELATIONSHIPS"]}
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DaxQueryView_Desktop","DevMode"]
+
+ref table DimDate
+ref table _Tables
+ref table _Columns
+ref table '_DAX Measures'
+ref table _Relationships
+ref table 'Key Measures'
+ref table FactSalesOrderItem
+ref table FactProductHistory
+ref table DimProduct
+ref table FactPDPViews
+ref table KPIs
+ref table DimAVNBrands
+ref table FactDailyBrandTarget
+ref table FactDailyCommercialTarget
+ref table DimCountry
+ref table FactTopSKUs
+ref table DimBusinessModel
+ref table 'Dynamic Hierarchy'
+ref table 'Battletracker Calculations'
+ref table FactWeeklyBattleTracker
+ref table DimWeek
+ref table FactInventoryStock
+
+ref cultureInfo en-GB
+

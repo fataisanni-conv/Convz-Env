@@ -1,0 +1,133 @@
+table DimProduct
+	lineageTag: 151c02c4-2979-4169-84d1-6001ec49fac3
+
+	column sku
+		dataType: string
+		lineageTag: 1ada255d-dfc9-43fa-8626-f2b80ef3101a
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 6faaf19a-dfa0-4858-a73f-0b9c0f3fefd0
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 5a218b63-e8f8-48c4-b07a-24ac13bc69ed
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 79f0d8b4-6f11-4f8d-a2e7-ac4370bf13e3
+		summarizeBy: sum
+		sourceColumn: brand_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_name
+		dataType: string
+		lineageTag: 43c7dc68-5a46-4c26-a3b8-7b66465ca731
+		summarizeBy: none
+		sourceColumn: store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_l1
+		dataType: string
+		lineageTag: c61af7de-6219-4f17-b9ba-2945ab0591bd
+		summarizeBy: none
+		sourceColumn: category_l1
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_l2
+		dataType: string
+		lineageTag: 4cbc85d9-8213-44be-aa25-676da9739684
+		summarizeBy: none
+		sourceColumn: category_l2
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_l3
+		dataType: string
+		lineageTag: 6361040f-cf28-400f-a38d-f5d0a70e1c3a
+		summarizeBy: none
+		sourceColumn: category_l3
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_l4
+		dataType: string
+		lineageTag: 8a3e4669-c696-45d6-99a3-62a25a72315f
+		summarizeBy: none
+		sourceColumn: category_l4
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_type
+		dataType: string
+		lineageTag: 974c3826-50b8-411e-94a1-5840507df64c
+		summarizeBy: none
+		sourceColumn: product_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a8a44bc-0f3f-4d38-b750-5efc2abaf4f6
+		summarizeBy: sum
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column visibility
+		dataType: int64
+		formatString: 0
+		lineageTag: afcc1daa-67bd-46aa-ab4d-4f985ef4d316
+		summarizeBy: sum
+		sourceColumn: visibility
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 26cbbbc3-cfd3-4b56-9d64-fa584762c4e4
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column avn = RELATED('DimAVNBrands'[brand_name])
+		lineageTag: 6bc444c0-ddb0-4665-b67d-11fa545cc1f1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    products_View = gold_commercial_Schema{[Name="products",Kind="View"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(products_View,{"sku", "product_name", "brand", "brand_id", "store_name", "category_l1", "category_l2", "category_l3", "category_l4", "product_type", "status", "visibility", "product_id"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

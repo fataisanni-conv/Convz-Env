@@ -1,0 +1,75 @@
+table FactPDPViews
+	lineageTag: 9396cb39-c7a9-4476-9926-dbc13afec9ac
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 32432ca1-b3a3-4fb1-8c3d-4b3adbab9d5c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column product_sku
+		dataType: string
+		lineageTag: b1cc8215-9038-47d0-b26c-e50b9a20ce64
+		summarizeBy: none
+		sourceColumn: product_sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_detail
+		dataType: double
+		lineageTag: 288aae17-b42e-4204-b1a3-3f44e45eacab
+		summarizeBy: sum
+		sourceColumn: product_detail
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column country
+		dataType: string
+		lineageTag: 56053c23-b49b-4729-ac15-56d8071f21a2
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column add_to_cart
+		dataType: double
+		lineageTag: faf54280-ff93-4603-b658-bf3409c6d645
+		summarizeBy: sum
+		sourceColumn: add_to_cart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: cc94d012-80b7-454a-bf5f-c5d0556fc898
+		summarizeBy: sum
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactPDPViews = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    sku_pdp_views_View = gold_commercial_Schema{[Name="sku_pdp_views",Kind="View"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(sku_pdp_views_View,{"date", "product_id", "product_sku", "product_detail", "add_to_cart", "country"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

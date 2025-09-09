@@ -1,0 +1,213 @@
+/// Lists all the Columns in the Semantic Model
+table _Columns
+	lineageTag: f3c02c1e-dd22-4f5e-a985-b0fec00204c2
+
+	/// The Unique Identifier of the Column
+	column '_Column ID'
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 0a093388-f48a-4c8a-b9fe-8ef1a3d84bb1
+		isDefaultLabel
+		summarizeBy: count
+		sourceColumn: [ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display name of the column
+	column 'Column Name'
+		lineageTag: b15fd83d-d7b2-4149-b512-921b3235e7cc
+		summarizeBy: none
+		sourceColumn: [Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Table
+		lineageTag: 3d50e613-c244-49f6-bfde-7c06ed728399
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Table]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["HIDE_FOREIGN_KEYS","RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
+
+	/// The data type, such as Integer or Text
+	column 'Data Type'
+		lineageTag: f3487a51-e4fc-4e06-b040-a962e999cd46
+		summarizeBy: none
+		sourceColumn: [DataType]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The category of data, such as Image URL, Country etc
+	column 'Data Category'
+		lineageTag: 0c359b49-4230-4ede-a5e6-658967bd6753
+		summarizeBy: none
+		sourceColumn: [DataCategory]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES"]}
+
+	column Description
+		lineageTag: bebaf581-d968-4fda-b7bc-275ec1438dc6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES"]}
+
+	column 'Is Hidden?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9680bfda-3d4f-4e71-96b9-ac297990cd34
+		summarizeBy: none
+		sourceColumn: [IsHidden]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES"]}
+
+	column 'Is Unique?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 22d1be33-65fb-4f24-a90e-d93e20589f6f
+		summarizeBy: none
+		sourceColumn: [IsUnique]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Key?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 42ad4993-8a8c-43d0-9265-1da9ebd048db
+		summarizeBy: none
+		sourceColumn: [IsKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Nullable?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f549afe0-d7af-4e60-b5af-20b943123db4
+		summarizeBy: none
+		sourceColumn: [IsNullable]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The alignment of the column
+	column Alignment
+		lineageTag: fa1d95a9-3294-4355-a464-133bcca4bb81
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Alignment]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Summarize By'
+		lineageTag: 55d027c0-973b-44f9-ab80-595fe2fd374c
+		summarizeBy: none
+		sourceColumn: [SummarizeBy]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Column Storage'
+		lineageTag: 8327a2b5-8fc6-4ee4-a502-7f20b7645667
+		summarizeBy: none
+		sourceColumn: [ColumnStorage]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		lineageTag: bf9e36e9-0da5-47f4-97e7-fe548b73bc4a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Source Column'
+		lineageTag: 4b3d2705-2529-43f1-8d74-18443c1324a3
+		summarizeBy: none
+		sourceColumn: [SourceColumn]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expression
+		lineageTag: 0e0f05ff-b461-484c-a78c-987af99a5c71
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Expression]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES"]}
+
+	column 'Format String'
+		lineageTag: 0ce0e670-9091-4c6a-b5ef-f60a255727d5
+		summarizeBy: none
+		sourceColumn: [FormatString]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Available In MDX?'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3f82829a-475a-411e-bf22-c4be944205f6
+		summarizeBy: none
+		sourceColumn: [IsAvailableInMDX]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort By Column'
+		lineageTag: 50905dd5-2b3e-45f7-bd9f-9a211c54834e
+		summarizeBy: none
+		sourceColumn: [SortByColumn]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Grouping Behavior'
+		lineageTag: 118eb755-33bd-4025-8c06-f413516e72a4
+		summarizeBy: none
+		sourceColumn: [GroupingBehavior]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Source Provider Type'
+		lineageTag: d6c7d44b-da47-4b23-8860-9dbabcd357c8
+		summarizeBy: none
+		sourceColumn: [SourceProviderType]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Display Folder'
+		lineageTag: 1f48cf61-7bd0-4145-aac3-980b410da1d7
+		summarizeBy: none
+		sourceColumn: [DisplayFolder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Alternate Of'
+		lineageTag: 11175aa0-ef9f-4dff-ab1e-fe9ce433b58f
+		summarizeBy: none
+		sourceColumn: [AlternateOf]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lineage Tag'
+		lineageTag: 380b46ae-a104-4981-9a7a-b394af951f5f
+		summarizeBy: none
+		sourceColumn: [LineageTag]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES"]}
+
+	partition _Columns = calculated
+		mode: import
+		source = INFO.VIEW.COLUMNS()
+
+	annotation PBI_Id = 29a2e4056cbb4f26bdf0092d5242f175
+
+	annotation TabularEditor_TableGroup = Documentation
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES"]}
+

@@ -1,0 +1,73 @@
+table DimAVNBrands
+	lineageTag: 4d0dcc56-39fd-45a9-a13a-5a3dc3fe0d92
+
+	measure 'GMV by SKU' = SUM(FactTopSKUs[sku_gmv_usd])
+		lineageTag: c7b00ef7-d236-4af5-8e92-b2b06aab4a68
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Commumlative GMV' = Sum(FactTopSKUs[cum_gmv_country])
+		lineageTag: 43a72671-eb88-4af0-9e25-7adf2ce52827
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Margin % Target' = ```
+			
+			DIVIDE (
+			    CALCULATE (
+			        SUM ( 'FactDailyBrandTarget'[Value] ),
+			        'FactDailyBrandTarget'[kpi] = "margin_value"
+			    ),
+			    CALCULATE (
+			        SUM ( 'FactDailyBrandTarget'[Value] ),
+			        'FactDailyBrandTarget'[kpi] = "net_sales"
+			    )
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a1385bf2-2153-4bdd-9f46-82b31e281ef6
+
+	measure Debug_Rolling60 = ```
+			
+			VAR LatestDimDate = MAX ( 'DimDate'[Date] )
+			VAR LatestFactDate = MAX ( FactSalesOrderItem[date_ordered] )
+			VAR RowCountInWindow =
+			    COUNTROWS (
+			        CALCULATETABLE (
+			            FactSalesOrderItem,
+			            DATESINPERIOD ( 'DimDate'[Date], LatestDimDate, -60, DAY )
+			        )
+			    )
+			RETURN
+			"Latest DimDate = " & FORMAT ( LatestDimDate, "yyyy-MM-dd" ) &
+			", Latest FactDate = " & FORMAT ( LatestFactDate, "yyyy-MM-dd" ) &
+			", Rows in 60D Window = " & RowCountInWindow
+			
+			```
+		lineageTag: d47fc546-af30-40b4-a7b4-657dfad8f56d
+
+	column brand_name
+		dataType: string
+		lineageTag: c1dcf91a-f23c-4f95-a38d-42d6340074b7
+		summarizeBy: none
+		sourceColumn: brand_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimAVNBrands = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    gold_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="gold_commercial",Kind="Schema"]}[Data],
+				    avn_brands_Table = gold_commercial_Schema{[Name="avn_brands",Kind="Table"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(avn_brands_Table,{"brand_name"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

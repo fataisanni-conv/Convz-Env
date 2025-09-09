@@ -1,0 +1,111 @@
+table FactWeeklyBattleTracker
+	lineageTag: 7d858a82-a159-4e9d-82a0-902ed466fb81
+
+	column week_end_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: f1bfc6be-40b7-43ed-b59e-64c050b93354
+		summarizeBy: none
+		sourceColumn: week_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column country
+		dataType: string
+		lineageTag: 41169a3a-7a93-4d88-9f2c-afbb8020e929
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		lineageTag: 32246ed1-afd4-4d03-b9f4-10082342a1b1
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c135765-1bea-4272-838d-ee721b9497ea
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rolling_60d_gmv
+		dataType: double
+		lineageTag: 6e2f0e3a-52de-4177-9922-45349f43913f
+		summarizeBy: sum
+		sourceColumn: rolling_60d_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rank_gmv
+		dataType: int64
+		formatString: 0
+		lineageTag: 322471fd-45a3-497e-be67-205b3e1650b7
+		summarizeBy: sum
+		sourceColumn: rank_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column cum_gmv
+		dataType: double
+		lineageTag: 13faf672-f952-4610-98a8-171a302f4cc9
+		summarizeBy: sum
+		sourceColumn: cum_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column week_total_gmv
+		dataType: double
+		lineageTag: c4bd69fe-53ee-4468-b505-6b21ada64d3c
+		summarizeBy: sum
+		sourceColumn: week_total_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_top80
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f1616229-ef62-4ccc-a20e-fdae77556d31
+		summarizeBy: none
+		sourceColumn: is_top80
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_status
+		dataType: string
+		lineageTag: fc206107-a7a1-4965-a794-1eabc4da8895
+		summarizeBy: none
+		sourceColumn: latest_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactWeeklyBattleTracker = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([Implementation="2.0"]),
+				    #"mz-data-prod-datawarehouse_Database" = Source{[Name="mz-data-prod-datawarehouse",Kind="Database"]}[Data],
+				    #"1_sandbox_Schema" = #"mz-data-prod-datawarehouse_Database"{[Name="1_sandbox",Kind="Schema"]}[Data],
+				    sb_battle__ttracker_Table = #"1_sandbox_Schema"{[Name="sb_battle__ttracker",Kind="Table"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(sb_battle__ttracker_Table,{"data_ingestion_ts"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

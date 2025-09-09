@@ -1,0 +1,93 @@
+table FactDailyBrandTarget
+	lineageTag: 5aa86083-4846-4d7f-9fc8-fddd8610ec2c
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 20d860c4-b8ac-48c4-a68d-c8d9bf6d44c6
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: c1fa2c27-d688-4741-affe-6251b53f60e1
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand_type
+		dataType: string
+		lineageTag: 760682f7-65ef-480c-90d4-d49d5f174a26
+		summarizeBy: none
+		sourceColumn: brand_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_type
+		dataType: string
+		lineageTag: 6728ca9f-7ade-4393-ace6-6615f5cabf42
+		summarizeBy: none
+		sourceColumn: category_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand_name
+		dataType: string
+		lineageTag: a491d74d-f2cd-4ea1-9b31-4cd3dbbd3835
+		summarizeBy: none
+		sourceColumn: brand_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column kpi
+		dataType: string
+		lineageTag: 8425a887-4265-474c-8929-1dae43146731
+		summarizeBy: none
+		sourceColumn: kpi
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 81939cb5-279a-4854-bad6-aa6d0c97af0d
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: 5bb2e862-347a-45a7-8b36-7a1f2695aff9
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactDailyBrandTarget = m
+		mode: import
+		source =
+				let
+				    Source = GoogleBigQuery.Database([BillingProject="mz-data-prod-datawarehouse"]),
+				    #"mz-data-prod-datawarehouse" = Source{[Name="mz-data-prod-datawarehouse"]}[Data],
+				    silver_commercial_Schema = #"mz-data-prod-datawarehouse"{[Name="silver_commercial",Kind="Schema"]}[Data],
+				    daily_brand_targets_Table = silver_commercial_Schema{[Name="daily_brand_targets",Kind="Table"]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(daily_brand_targets_Table,{"date", "year_month", "brand_type", "category_type", "brand_name", "net_sales_rogcc", "net_sales_uae", "net_sales_ksa", "margin_value_rogcc", "margin_value_uae", "margin_value_ksa", "margin_rogcc", "margin_uae", "margin_ksa"}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"date", "year_month", "brand_type", "category_type", "brand_name"}, "Attribute", "Value"),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Unpivoted Other Columns", "Attribute", Splitter.SplitTextByEachDelimiter({"_"}, QuoteStyle.Csv, true), {"Attribute.1", "Attribute.2"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Attribute.1", type text}, {"Attribute.2", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Attribute.1", "kpi"}, {"Attribute.2", "country"}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each true)
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -17,7 +17,7 @@ queryGroup 'Date Table\Configuration'
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBIDesktopVersion = 2.145.1602.0 (25.07)+10647c9fa319b5e39936cdb21328038c371d1fe4
+annotation PBIDesktopVersion = 2.146.1133.0 (25.08)+c8010d55d1db76eda03c968b03481610e96a1ef7
 
 annotation PBI_QueryOrder = ["StartYear","EndYear","FiscalYearStartMonth","WeekStartDay","DimDate","Key Measures","inventory_stock","DimProduct","DimAVNBrands","DimCountry","FactSalesOrderItem","FactInventoryStock","FactPDPViews","FactProductHistory","FactDailyBrandTarget","FactDailyCommercialTarget","FactTopSKUs","DimBusinessModel","Battletracker Calculations","FactWeeklyBattleTracker"]
 

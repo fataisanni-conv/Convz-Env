@@ -409,7 +409,7 @@ table DimDate
 
 		annotation SummarizationSetBy = Automatic
 
-	/// The month name (short) & year combined: Mar 2018
+	/// The month name (short) & year combined: Mar 2018 
 	column 'Month Year'
 		dataType: string
 		lineageTag: 8e4714ad-1c91-4e81-adbb-ef72735747d3
